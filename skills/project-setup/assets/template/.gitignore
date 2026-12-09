@@ -1,0 +1,20 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+
+# Saída de build (descomente o que se aplica)
+# /target/
+# /node_modules/
+# /dist/
+# /build/

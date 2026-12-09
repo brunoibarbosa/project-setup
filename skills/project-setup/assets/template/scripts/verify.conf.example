@@ -1,0 +1,30 @@
+# scripts/verify.conf - comandos de verificação do projeto.
+#
+# Copie para scripts/verify.conf e substitua os placeholders pelos comandos reais.
+# Cada comando é executado com `sh -c`, então pode conter pipes e argumentos com aspas.
+#
+# Exemplos:
+#   Rust:    FMT_CMD="cargo fmt --all --check"
+#            LINT_CMD="cargo clippy --workspace --all-targets -- -D warnings"
+#            TEST_CMD="cargo test --workspace"
+#            CODE_PATHS='^(crates/|src/|tests/|Cargo\.toml$|Cargo\.lock$)'
+#
+#   Node:    FMT_CMD="npm run format:check"
+#            LINT_CMD="npm run lint"
+#            TEST_CMD="npm test"
+#            CODE_PATHS='^(src/|tests/|package\.json$|package-lock\.json$)'
+#
+#   Python:  FMT_CMD="python -m ruff format --check ."
+#            LINT_CMD="python -m ruff check ."
+#            TEST_CMD="python -m pytest"
+#            CODE_PATHS='^(src/|tests/|pyproject\.toml$)'
+
+FMT_CMD="<comando de formatação>"
+LINT_CMD="<comando de lint>"
+TEST_CMD="<comando de testes>"
+
+# Comando de teste focado. Vazio = usa TEST_CMD com os argumentos extras.
+SCOPED_TEST_CMD=""
+
+# Caminhos cuja mudança exige as verificações (regex estendida).
+CODE_PATHS='^(src/|tests/)'

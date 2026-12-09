@@ -1,0 +1,37 @@
+name: Pedido de funcionalidade
+description: Propor uma funcionalidade nova ou uma mudança de comportamento
+title: "[FEAT]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Descreva o problema antes da solução. Um pedido claro vira requisito e especificação antes do código.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema ou oportunidade
+      description: O que está faltando hoje, para quem, e por que as alternativas atuais não bastam.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+      description: O que o produto deveria fazer. Descreva o comportamento, não a implementação.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+      description: Outras soluções, incluindo manter o comportamento atual, e por que não servem.
+    validations:
+      required: false
+  - type: textarea
+    id: scope
+    attributes:
+      label: Escopo e riscos
+      description: O que está dentro e fora do pedido; operações irreversíveis, dados sensíveis ou mudanças visuais envolvidas.
+    validations:
+      required: false

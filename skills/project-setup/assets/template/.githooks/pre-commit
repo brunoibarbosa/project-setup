@@ -1,0 +1,5 @@
+#!/bin/sh
+# Versioned pre-commit hook: runs formatting and lint when the commit touches code,
+# and the documentation checks when it touches Markdown.
+# Enable once per clone (it also applies to the clone's worktrees): git config core.hooksPath .githooks
+exec "$(git rev-parse --show-toplevel)/scripts/verify.sh" --staged
