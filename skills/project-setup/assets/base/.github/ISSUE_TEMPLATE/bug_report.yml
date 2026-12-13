@@ -1,0 +1,47 @@
+name: Relato de bug
+description: Relatar um comportamento incorreto, erro na interface ou falha de integração
+title: "[BUG]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por relatar um problema. Preencha os campos abaixo para ajudar na reprodução e análise.
+  - type: input
+    id: version
+    attributes:
+      label: Versão do produto
+      placeholder: "Ex: 1.2.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Ambiente
+      placeholder: "Ex: Windows 11 24H2, macOS 15, Linux..."
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Descrição do problema
+      description: Explique o que aconteceu e qual era o comportamento esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abrir o aplicativo
+        2. Acessar a funcionalidade X
+        3. Executar a ação Y...
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Mensagens de erro ou diagnóstico
+      description: Mensagens exibidas, logs relevantes e informações de diagnóstico do ambiente, quando aplicável.
+    validations:
+      required: false

@@ -1,0 +1,6 @@
+# Caso o repositório ainda não tenha remoto no GitHub, ajuste ou remova `contact_links`.
+blank_issues_enabled: false
+contact_links:
+  - name: Reportar vulnerabilidade de segurança
+    url: "{{REPO_URL}}/security/advisories/new"
+    about: Não abra issues públicas para falhas de segurança; use Security Advisories.

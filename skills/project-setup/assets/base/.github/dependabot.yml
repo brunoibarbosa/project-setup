@@ -1,0 +1,17 @@
+# Atualização automática de dependências (ajuste os ecossistemas conforme docs/governance/project-profile.md).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "build(deps)"
+
+  # TODO: descomente e ajuste o(s) ecossistema(s) do projeto:
+  # - package-ecosystem: "npm" # ou "cargo", "pip", "gomod"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #   commit-message:
+  #     prefix: "build(deps)"
