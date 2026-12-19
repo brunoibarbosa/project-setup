@@ -100,7 +100,8 @@ Os valores são escritos em inglês porque são validados por ferramentas.
 - `Deprecated`: comportamento removido do produto
 - `Superseded`: substituída por outra especificação (`superseded_by` obrigatório)
 
-Uma especificação `Implemented` cujo comportamento precisa mudar volta para `In Review`.
+Uma especificação `Approved` ou `Implemented` cujo comportamento precisa mudar volta para `In Review` e é aprovada
+de novo ([Aprovação](process.md#aprovação)).
 
 <!-- kit:if plans_repo -->
 ### Planos de execução (`PLAN`)
@@ -123,6 +124,19 @@ Planos não substituem especificações nem ADRs e não devem ser mantidos como 
 <!-- kit:if safety -->
 Relatórios de validação (`VAL`) não possuem campo `status`: registram uma conferência feita em uma data.
 <!-- kit:endif -->
+
+## Evolução das especificações
+
+- A especificação descreve o comportamento vigente. Uma mudança reescreve o trecho afetado no lugar; o texto anterior
+  fica no histórico do git.
+- O corpo não tem marcadores de onda, lote, versão, data ou tarefa ("desde a onda 3", "Decisões da versão 0.2").
+- O Histórico tem uma linha por mudança: data, seções alteradas e motivo curto. Não registra aprovações nem decisões.
+- Decisão estrutural (contrato entre partes, dado persistido, tecnologia, escopo do produto, política transversal) é
+  registrada em `ADR`; a especificação cita o ADR e não guarda tabela de decisões com alternativas.
+- Perguntas em aberto só existem enquanto a especificação está `Draft`; antes de `In Review`, a resposta vai para o
+  corpo ou para um ADR.
+- Uma especificação por capacidade. Acima do limite de tamanho (padrão de 800 linhas), ela é dividida por área em
+  especificações ligadas por `related`.
 
 ## Rastreabilidade
 

@@ -32,6 +32,8 @@ problemas localizados e acionáveis.
 <!-- kit:else -->
 - Especificação, ADRs e padrões aplicáveis.
 <!-- kit:endif -->
+- O catálogo de locais dos artefatos (`docs/governance/artifacts.md`, seção Catálogo): ADRs em
+  `docs/architecture/adr/`, especificações em `docs/specs/`.
 
 ## Passos
 
@@ -47,10 +49,14 @@ problemas localizados e acionáveis.
 5. Conferir os padrões de código aplicáveis.
 <!-- kit:endif -->
 6. Conferir se a documentação afetada foi atualizada (e rodar `sh scripts/check-docs.sh` e `sh scripts/sync-agent-adapters.sh --check`). Examinar responsabilidades duplicadas, ordem de eventos, concorrência, falhas parciais e recuperação de estado quando pertinente.
+7. Quando a diferença altera uma especificação: o corpo descreve o comportamento vigente, sem marcadores de onda,
+   lote, versão ou data; o Histórico tem uma linha por mudança; não há tabela de decisões com alternativas e cada
+   decisão estrutural tem ADR; fora de `Draft`, não há seção de perguntas em aberto; uma especificação `Approved` ou
+   `Implemented` alterada voltou para `In Review`.
 <!-- kit:if safety -->
-7. Quando a mudança executa operação irreversível: verificar a sequência de segurança, os formatos usados (apenas confirmados) e os caminhos de erro.
+8. Quando a mudança executa operação irreversível: verificar a sequência de segurança, os formatos usados (apenas confirmados) e os caminhos de erro.
 <!-- kit:endif -->
-8. Registrar cada problema com local, gravidade (`bloqueia`, `deve corrigir`, `sugestão`) e o critério violado.
+9. Registrar cada problema com local, gravidade (`bloqueia`, `deve corrigir`, `sugestão`) e o critério violado.
 
 ## Saídas
 

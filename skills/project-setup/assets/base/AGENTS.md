@@ -98,6 +98,8 @@ Definition of Done.
 ## Convenções
 
 - Documentos em português; nomes de pastas, arquivos, identificadores e estados em inglês.
+- Cada artefato tem local fixo: ADRs em `docs/architecture/adr/`, especificações em `docs/specs/`; os demais no
+  [catálogo](docs/governance/artifacts.md#catálogo).
 - Commits em [Conventional Commits](docs/governance/process.md#branches-e-commits), descrição em português, sem
   emoji.
 - Trabalho na branch de trabalho; a branch principal só recebe versões publicadas (nomes em [project-profile.md](docs/governance/project-profile.md#branches)).

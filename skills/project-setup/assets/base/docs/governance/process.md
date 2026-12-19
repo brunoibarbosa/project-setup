@@ -30,7 +30,7 @@ prosseguir, e o tamanho da cerimônia acompanha a trilha escolhida.
 
 - Entender o problema, escopo, fora de escopo e riscos. Se houver dúvida técnica relevante, registrar uma pesquisa (`RES`).
 - Atualizar os documentos vivos de produto quando surgirem novos objetivos, requisitos ou regras (`docs/product/vision.md`, `requirements.md`, `rules.md`).
-- Escrever ou atualizar a especificação (`SPEC`) com comportamento esperado, cenários e critérios de aceite verificáveis (`AC-n`).
+- Escrever ou atualizar a especificação (`SPEC`) com comportamento esperado, cenários e critérios de aceite verificáveis (`AC-n`). Uma atualização reescreve o trecho afetado no lugar ([evolução das especificações](artifacts.md#evolução-das-especificações)).
 <!-- kit:if ui -->
 - Se houver mudança visual, desenhar e registrar a aprovação do mantenedor na seção **Interface** da `SPEC` antes de implementar.
 <!-- kit:endif -->
@@ -38,6 +38,9 @@ prosseguir, e o tamanho da cerimônia acompanha a trilha escolhida.
 ### 2. Arquitetura (quando aplicável)
 
 - Necessária apenas quando a mudança exige decisão estrutural difícil de reverter ou contraria uma decisão existente.
+- Conta como estrutural: contrato entre partes, dado persistido, tecnologia ou estrutura de módulos, escopo do produto
+  (o que entra ou sai de uma versão) e política transversal (fuso, idioma, autenticação, tratamento comum de erros).
+  Uma decisão desse tipo tomada durante a escrita de uma `SPEC` também vira `ADR`, e a `SPEC` só o cita.
 - Registrar alternativas, decisão e consequências em um `ADR` e atualizar `docs/architecture/overview.md`.
 
 ### 3. Planejamento de execução
@@ -134,6 +137,10 @@ Uma entrega está concluída quando:
 
 O mantenedor aprova um artefato alterando o seu estado em um commit (ou aprovando o PR que contém essa mudança), depois
 da revisão por um contribuidor diferente do autor.
+
+Uma mudança em artefato já aprovado (por exemplo, uma `SPEC` `Approved` ou `Implemented`) volta o estado para
+`In Review` e passa pela mesma revisão e aprovação. A aprovação fica no estado e no commit, nunca no corpo nem no
+Histórico do artefato.
 
 ## Branches e commits
 

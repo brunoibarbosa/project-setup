@@ -47,8 +47,18 @@ precisar adivinhar.
    estados visíveis, textos principais, referência externa opcional e registro da aprovação); caso contrário, registrar
    "Sem mudança visual.".
 <!-- kit:endif -->
-9. Preencher `related` com os IDs reais e deixar o estado `Draft` ou `In Review`.
-10. Ao mudar uma especificação `Implemented`, voltar o estado para `In Review` e registrar a mudança no Histórico.
+9. Triar cada decisão tomada durante a escrita. Decisão estrutural (contrato entre partes, dado persistido,
+   tecnologia, escopo do produto, política transversal; lista na skill `architecture-decision`) vira ADR por essa
+   skill, e a especificação só cita o ADR no corpo e em `related`. Detalhe de comportamento fica no corpo, sem
+   tabela de decisões nem alternativas descartadas.
+10. Perguntas em aberto ficam numa seção própria apenas enquanto a especificação está `Draft`. Antes de `In Review`,
+    cada resposta vai para o corpo (ou para um ADR) e a seção é removida.
+11. Preencher `related` com os IDs reais e deixar o estado `Draft` ou `In Review`.
+12. Ao mudar uma especificação existente, reescrever o trecho afetado no lugar, para que o corpo continue
+    descrevendo o comportamento vigente; acrescentar uma linha ao Histórico (data, seções e motivo curto). Uma
+    especificação `Approved` ou `Implemented` volta para `In Review` e é aprovada de novo.
+13. Manter uma especificação por capacidade. Quando ela passar do limite de tamanho (padrão de 800 linhas, ver
+    `docs/governance/artifacts.md`), dividir por área em especificações ligadas por `related`.
 
 ## Saídas
 
@@ -60,6 +70,11 @@ precisar adivinhar.
 - Nenhum critério de aceite depende de interpretação.
 - Erros e casos-limite estão cobertos, não só o caminho feliz.
 - A especificação não contém ordem de trabalho nem tarefas.
+- O corpo descreve o comportamento vigente: sem marcadores de onda, lote, versão ou data ("desde a onda 3",
+  "Decisões da versão 0.2"); onda e lote são termos de execução e não entram em especificação, ADR nem changelog.
+- O Histórico tem uma linha por mudança, sem aprovações nem decisões.
+- Não há tabela de decisões com alternativas; cada decisão estrutural tem ADR citado.
+- Fora de `Draft`, não há seção de perguntas em aberto ou pendentes.
 <!-- kit:if safety -->
 - Nenhuma operação irreversível usa formato que não esteja confirmado.
 <!-- kit:endif -->

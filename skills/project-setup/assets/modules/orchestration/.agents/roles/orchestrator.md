@@ -119,8 +119,11 @@ Uma tarefa só é dada como concluída quando o relatório de entrega traz a evi
 tarefa que altera código, `sh scripts/verify.sh` precisa ter passado no commit entregue — completo ou filtrado pelo
 escopo afetado (`sh scripts/verify.sh -- <argumentos>`) quando a mudança ficar restrita a um módulo isolado. Uma entrega
 sem essa evidência, ou com verificação falhando, volta ao agente e conta como falha da tarefa para a regra de subir
-de degrau. Ao integrar na branch de trabalho (ou ao encerrar cada onda de tarefas), quando o resultado altera código,
+de degrau. Ao integrar na branch de trabalho (ou ao encerrar cada lote de tarefas), quando o resultado altera código,
 o orquestrador executa `sh scripts/verify.sh` completo no resultado integrado antes do commit.
+
+Lote (ou onda) é o conjunto de tarefas despachadas juntas numa execução. É um termo de execução: não aparece em
+especificação, ADR, changelog nem código, que descrevem o resultado e não a ordem em que ele foi produzido.
 
 Cada gate aplicável a uma tarefa é aberto como decisão bloqueante na ferramenta de orquestração, ligado à tarefa,
 e a tarefa só é despachada depois que o mantenedor o resolve.

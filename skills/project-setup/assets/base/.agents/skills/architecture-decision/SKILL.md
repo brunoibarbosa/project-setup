@@ -12,11 +12,19 @@ dependa dela.
 
 ## Quando usar
 
-- Escolha de tecnologia, estrutura de módulos, contratos entre partes, formato de dados persistidos.
-- Qualquer decisão difícil de reverter.
+- Qualquer decisão difícil de reverter, inclusive as que surgem durante a escrita de uma especificação.
 - Quando um trabalho precisa contrariar um ADR aceito.
 
-Não use para decisões locais que cabem em uma especificação.
+Conta como decisão estrutural:
+
+- contrato entre partes: API, eventos, formato de mensagem entre serviços ou com sistema externo;
+- dado persistido: modelo, esquema, identificadores, retenção;
+- tecnologia, dependência central ou estrutura de módulos;
+- escopo do produto: o que entra ou sai de uma versão ou do MVP;
+- política transversal: fuso horário, idioma, autenticação, tratamento comum de erros, limites globais.
+
+Fica na especificação, sem ADR, o detalhe de comportamento de uma capacidade: textos, validações e limites locais,
+ordem de telas, mensagens. Uma especificação nunca guarda tabela de decisões com alternativas; ela cita o ADR.
 
 ## Entradas
 
@@ -33,12 +41,13 @@ Não use para decisões locais que cabem em uma especificação.
 6. Descrever as consequências, inclusive as negativas e o que precisará ser feito.
 7. Criar o ADR com o template e o próximo identificador livre, com estado `Proposed`.
 8. Se substitui outro ADR, indicar a relação; o ADR antigo só muda de estado após a aprovação do novo.
-9. Atualizar a visão geral da arquitetura quando a decisão for aceita.
+9. Quando a decisão for aceita, atualizar a visão geral da arquitetura e, se ela mudar o escopo do produto,
+   `docs/product/vision.md` e `docs/product/roadmap.md`. As especificações afetadas citam o ADR.
 
 ## Saídas
 
 - ADR em `docs/architecture/adr/`.
-- Visão geral da arquitetura atualizada, após a aceitação.
+- Visão geral da arquitetura (e visão do produto e roadmap, quando o escopo muda) atualizada, após a aceitação.
 
 ## Critérios de qualidade
 

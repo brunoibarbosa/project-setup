@@ -33,6 +33,8 @@ Além das regras comuns:
 <!-- kit:else -->
 - Os artefatos que ele deve cumprir: especificação, ADRs e padrões.
 <!-- kit:endif -->
+- Os locais desses artefatos, no [catálogo](../../docs/governance/artifacts.md#catálogo): ADRs em
+  `docs/architecture/adr/`, especificações em `docs/specs/`.
 
 ## Saídas
 

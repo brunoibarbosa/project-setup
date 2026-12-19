@@ -47,6 +47,7 @@ de leitura, a política de segurança entra sempre, inteira. Em tarefa R2, o rev
 Em tarefa R2, o revisor lê os documentos completos. -->
 <!-- kit:endif -->
 
+- `docs/governance/artifacts.md`, seção Catálogo (locais dos artefatos), sempre.
 -
 
 ## Arquivos permitidos
