@@ -809,6 +809,77 @@ else
     pass "verify.sh --staged caught broken Markdown link"
 fi
 
+# Docs-only commit must pass with an incomplete verify.conf; a code commit must still require the commands
+(
+    cd "$git_dir"
+    git reset -q --hard
+    printf 'FMT_CMD="<comando de formatação>"\nLINT_CMD=""\nTEST_CMD="<comando de testes>"\n' > scripts/verify.conf
+    printf '\nNota de documentação.\n' >> README.md
+    git add README.md
+)
+if ( cd "$git_dir" && sh scripts/verify.sh --staged >/dev/null 2>&1 ); then
+    pass "verify.sh --staged accepts a docs-only commit with incomplete verify.conf"
+else
+    fail "verify.sh --staged required code commands on a docs-only commit"
+fi
+(
+    cd "$git_dir"
+    mkdir -p src
+    printf 'code\n' > src/app.txt
+    git add src/app.txt
+)
+incomplete_err="$tmp_root/verify_incomplete.err"
+if ! ( cd "$git_dir" && sh scripts/verify.sh --staged >/dev/null 2>"$incomplete_err" ) \
+    && grep -q 'preencha FMT_CMD' "$incomplete_err"; then
+    pass "verify.sh --staged requires code commands when the commit touches code"
+else
+    fail "verify.sh --staged did not require code commands on a code commit"
+fi
+if ! ( cd "$git_dir" && sh scripts/verify.sh >/dev/null 2>&1 ); then
+    pass "verify.sh (full) requires code commands"
+else
+    fail "verify.sh (full) ran with incomplete verify.conf"
+fi
+
+# Full and scoped runs call the configured commands with the expected arguments
+(
+    cd "$git_dir"
+    git reset -q --hard
+    rm -rf src
+    cat > scripts/verify.conf <<'EOF'
+FMT_CMD="echo fmt >> verify.log"
+LINT_CMD="echo lint >> verify.log"
+TEST_CMD="echo test >> verify.log; echo"
+SCOPED_TEST_CMD=""
+CODE_PATHS='^(src/|tests/)'
+EOF
+    rm -f verify.log
+    sh scripts/verify.sh >/dev/null 2>&1
+)
+if [ "$(tr '\n' ' ' < "$git_dir/verify.log")" = "fmt lint test " ]; then
+    pass "verify.sh (full) runs formatting, lint and full tests"
+else
+    fail "verify.sh (full) did not run fmt, lint and test in order"
+fi
+scoped_out=$(cd "$git_dir" && sh scripts/verify.sh -- pkg/a -run X 2>&1 || true)
+if printf '%s\n' "$scoped_out" | grep -q '^pkg/a -run X$' \
+    && printf '%s\n' "$scoped_out" | grep -q 'escopo indicado passaram'; then
+    pass "verify.sh -- <args> passes the arguments to TEST_CMD when SCOPED_TEST_CMD is empty"
+else
+    fail "verify.sh -- <args> did not forward arguments to TEST_CMD"
+fi
+(
+    cd "$git_dir"
+    sed 's/^SCOPED_TEST_CMD=""/SCOPED_TEST_CMD="echo scoped"/' scripts/verify.conf > scripts/verify.conf.tmp
+    mv scripts/verify.conf.tmp scripts/verify.conf
+)
+scoped_out=$(cd "$git_dir" && sh scripts/verify.sh -- pkg/b 2>&1 || true)
+if printf '%s\n' "$scoped_out" | grep -q '^scoped pkg/b$'; then
+    pass "verify.sh -- <args> uses SCOPED_TEST_CMD when set"
+else
+    fail "verify.sh -- <args> ignored SCOPED_TEST_CMD"
+fi
+
 echo
 echo "Summary: $pass_count passed, $fail_count failed"
 [ "$fail_count" -eq 0 ]

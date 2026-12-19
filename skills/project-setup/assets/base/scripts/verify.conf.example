@@ -18,6 +18,11 @@
 #            LINT_CMD="python -m ruff check ."
 #            TEST_CMD="python -m pytest"
 #            CODE_PATHS='^(src/|tests/|pyproject\.toml$)'
+#
+# Tempo: dê limite explícito aos comandos cujo executor tem limite padrão (ex.: `go test -timeout 15m`)
+# e mantenha o tempo de cada camada registrado em docs/quality/test-strategy.md. Testes lentos ou de
+# integração que estouram o job de CI vão para um job separado em .github/workflows/ci.yml, com o próprio
+# timeout-minutes, em vez de crescer TEST_CMD.
 
 FMT_CMD="<comando de formatação>"
 LINT_CMD="<comando de lint>"
