@@ -4,7 +4,7 @@ Todas as mudanças relevantes da skill `project-setup` são registradas aqui. O 
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [versionamento semântico](https://semver.org/lang/pt-BR/).
 
-## [0.3.1] - 2026-12-20
+## [0.3.1] - 2026-12-19
 
 ### Corrigido
 
