@@ -1,5 +1,5 @@
 #!/bin/sh
-# Automated test suite for agent-project-kit (project-setup).
+# Automated test suite for the project-setup skill.
 # Exercises manifest integrity, all 24 profile combinations, check-docs.sh,
 # --into / --diff / --upgrade / mode switching / legacy adoption, and verify.sh --staged.
 set -eu
@@ -41,6 +41,14 @@ assert_file() {
 assert_no_file() {
     [ ! -e "$1" ] || { echo "  unexpected file: $1" >&2; return 1; }
 }
+
+echo "=== 0. Version consistency ==="
+changelog_top=$(grep -m 1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' "$root/CHANGELOG.md" | tr -d '#[] ')
+if [ "$changelog_top" = "$kit_version" ] && ! grep -qE 'versão empacotada com a skill \(' "$root/README.md"; then
+    pass "VERSION ($kit_version) matches the top of CHANGELOG.md and README.md has no hardcoded version"
+else
+    fail "VERSION ($kit_version) differs from CHANGELOG.md top ($changelog_top) or README.md hardcodes a version"
+fi
 
 echo "=== 1. Manifest 1:1 integrity ==="
 disk_list="$tmp_root/disk.txt"
@@ -446,6 +454,24 @@ if ! ( cd "$cd_dir" && sh scripts/check-docs.sh --release >/dev/null 2>&1 ) \
 else
     fail "check-docs --release did not reject Approved SPEC or ignored CHECK_DOCS_RELEASE_ALLOW"
 fi
+# VAL compatibility and edge cases; --release lists Draft/In Review without failing; CRLF and separators
+edge_dir="$tmp_root/checkdocs_edge"
+cp -R "$cd_dir" "$edge_dir"
+printf -- '---\nid: VAL-002\ntitle: Legado sem tipo\ncreated: 2026-12-02\nupdated: 2026-12-02\nrelated: []\n---\n' > "$edge_dir/docs/quality/validations/VAL-002-legacy.md"
+printf -- '---\r\nid: VAL-003\r\ntitle: Ambiente real\r\ntype: real-environment\r\ncreated: 2026-12-02\r\nupdated: 2026-12-02\r\nrelated: []\r\n---\r\n' > "$edge_dir/docs/quality/validations/VAL-003-real.md"
+printf -- '---\nid: SPEC-002\ntitle: Futura\nstatus: Draft\ncreated: 2026-12-02\nupdated: 2026-12-02\nrelated: []\n---\n' > "$edge_dir/docs/specs/SPEC-002-future.md"
+printf -- '---\r\nid: SPEC-003\r\ntitle: Aprovada CRLF\r\nstatus: Approved\r\ncreated: 2026-12-02\r\nupdated: 2026-12-02\r\nrelated: []\r\n---\r\n' > "$edge_dir/docs/specs/SPEC-003-crlf.md"
+edge_out="$tmp_root/checkdocs_edge.out"
+if ( cd "$edge_dir" && sh scripts/check-docs.sh >/dev/null 2>&1 ) \
+    && ! ( cd "$edge_dir" && CHECK_DOCS_RELEASE_ALLOW="SPEC-001" sh scripts/check-docs.sh --release >/dev/null 2>&1 ) \
+    && ( cd "$edge_dir" && CHECK_DOCS_RELEASE_ALLOW="SPEC-001,SPEC-003" sh scripts/check-docs.sh --release >"$edge_out" 2>&1 ) \
+    && grep -q 'SPEC-002 is Draft' "$edge_out"; then
+    pass "check-docs accepts VAL without type and with CRLF real-environment; --release handles CRLF, Draft and comma lists"
+else
+    fail "check-docs VAL/--release edge cases failed"
+fi
+check_neg "val_empty_type" 'sed "s/^type: manual/type:/" docs/quality/validations/VAL-001-manual-check.md > v.tmp && mv v.tmp docs/quality/validations/VAL-001-manual-check.md'
+
 rel_dir="$tmp_root/checkdocs_release"
 cp -R "$cd_dir" "$rel_dir"
 sed 's/^status: Approved/status: Implemented/' "$rel_dir/docs/specs/SPEC-001-data-validation.md" > "$rel_dir/spec.tmp"
