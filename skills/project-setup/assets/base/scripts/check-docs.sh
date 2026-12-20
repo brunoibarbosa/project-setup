@@ -654,7 +654,7 @@ done < "$spec_status_file"
 
 # 6. Release mode: every SPEC in Approved must be Implemented (or explicitly allowed out of the release).
 if [ "$release" -eq 1 ]; then
-    allow=" ${CHECK_DOCS_RELEASE_ALLOW:-} "
+    allow=" $(printf '%s' "${CHECK_DOCS_RELEASE_ALLOW:-}" | tr ',;\t\r\n' '     ') "
     while IFS="$tab" read -r spec_id spec_st spec_file; do
         [ -n "$spec_id" ] || continue
         case "$spec_st" in

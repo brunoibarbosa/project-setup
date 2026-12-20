@@ -27,16 +27,16 @@ ambientes de produção.
 ## Passos
 
 <!-- kit:if ui and safety -->
-1. Escolher o nível adequado para cada critério: unidade, contrato, integração, adaptador, interface ou validação em ambiente real.
+1. Escolher o nível adequado para cada critério: unidade, contrato, integração, adaptador, interface, verificação registrada (`VAL`) ou validação em ambiente real.
 <!-- kit:endif -->
 <!-- kit:if ui and !safety -->
-1. Escolher o nível adequado para cada critério: unidade, contrato, integração, adaptador ou interface.
+1. Escolher o nível adequado para cada critério: unidade, contrato, integração, adaptador, interface ou verificação registrada (`VAL`).
 <!-- kit:endif -->
 <!-- kit:if !ui and safety -->
-1. Escolher o nível adequado para cada critério: unidade, contrato, integração, adaptador ou validação em ambiente real.
+1. Escolher o nível adequado para cada critério: unidade, contrato, integração, adaptador, verificação registrada (`VAL`) ou validação em ambiente real.
 <!-- kit:endif -->
 <!-- kit:if !ui and !safety -->
-1. Escolher o nível adequado para cada critério: unidade, contrato, integração ou adaptador.
+1. Escolher o nível adequado para cada critério: unidade, contrato, integração, adaptador ou verificação registrada (`VAL`).
 <!-- kit:endif -->
 2. Para formatos e contratos, usar fixtures gravadas como referência conforme a estratégia de testes; separar casos
    sintéticos derivados da especificação. Para sistemas externos, usar dublês, gravações ou estado em memória.

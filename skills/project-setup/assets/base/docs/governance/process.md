@@ -154,8 +154,11 @@ O mantenedor aprova um artefato alterando o seu estado em um commit (ou aprovand
 da revisão por um contribuidor diferente do autor.
 
 Uma mudança em artefato já aprovado (por exemplo, uma `SPEC` `Approved` ou `Implemented`) volta o estado para
-`In Review` e passa pela mesma revisão e aprovação. A aprovação fica no estado e no commit, nunca no corpo nem no
-Histórico do artefato.
+`In Review` e passa pela mesma revisão e aprovação. A aprovação do estado fica no cabeçalho e no commit, nunca no
+corpo nem no Histórico do artefato.
+<!-- kit:if ui -->
+A exceção é o registro da aprovação do design na seção **Interface** da `SPEC`, exigido pelo gate de mudança visual.
+<!-- kit:endif -->
 
 ## Branches e commits
 

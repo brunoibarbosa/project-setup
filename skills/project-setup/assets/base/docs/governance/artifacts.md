@@ -118,6 +118,8 @@ Planos não substituem especificações nem ADRs e não devem ser mantidos como 
 - `In Progress`: investigação em andamento
 - `Done`: concluída, com resultados registrados
 
+### Relatórios de verificação (`VAL`)
+
 Relatórios de verificação (`VAL`) não possuem campo `status`: registram uma conferência feita em uma data. O campo
 `type` diz se ela foi `manual` ou em ambiente real (`real-environment`).
 <!-- kit:if safety -->
@@ -142,7 +144,7 @@ Uma conferência `real-environment` só acontece depois da liberação do gate d
 ## Rastreabilidade
 
 ```
-Visão -> FR / NFR / RULE -> ADR -> SPEC -> Commit / Teste
+Visão -> FR / NFR / RULE -> ADR -> SPEC -> Commit / Teste / VAL
 ```
 
 | Relação | Onde é registrada |

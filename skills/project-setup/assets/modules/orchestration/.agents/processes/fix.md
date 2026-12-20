@@ -27,8 +27,8 @@ Defeito relatado ou ajuste pedido que não muda o comportamento especificado.
 ## Pontos de decisão
 
 - Etapa 2: se o código segue a especificação e o erro está nela, o engineer escala. A especificação é corrigida
-  pelos papéis `product` ou `architect`, revisada e aprovada pelo mantenedor (voltando a `In Review` se já estava
-  `Implemented`), e só então a correção continua.
+  pelos papéis `product` ou `architect`, revisada e aprovada pelo mantenedor (voltando a `In Review` se estava
+  `Approved` ou `Implemented`), e só então a correção continua.
 <!-- kit:if ui -->
 - A correção exige mudança visual: seguir [`ui-change`](ui-change.md).
 <!-- kit:endif -->

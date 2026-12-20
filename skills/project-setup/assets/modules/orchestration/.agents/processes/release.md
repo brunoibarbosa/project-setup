@@ -17,6 +17,8 @@ O mantenedor decide publicar uma versão.
 - Toda especificação incluída na versão está `Implemented`, com cada critério de aceite ligado a um teste ou a um
   `VAL`. `sh scripts/check-docs.sh --release` falha se alguma especificação continua `Approved`; uma especificação
   `Approved` que fica de fora da versão, por decisão do mantenedor, é listada em `CHECK_DOCS_RELEASE_ALLOW`.
+  Especificações em `Draft` ou `In Review` são apenas listadas, porque não entram na versão; o revisor confere que
+  nenhuma delas é uma emenda de comportamento que a versão já entrega.
 - O perfil do projeto define a estratégia de merge da release e o comando do aviso de terceiros.
 
 ## Etapas

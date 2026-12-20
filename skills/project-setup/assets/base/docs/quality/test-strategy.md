@@ -20,9 +20,11 @@ ou serviços externos em produção. Comandos e stack estão no [perfil do proje
 <!-- kit:if ui -->
 | Interface | Telas, componentes, estados, acessibilidade e textos | Testes automatizados de UI, snapshots ou conferência visual |
 <!-- kit:endif -->
-| Verificação registrada | Critérios de aceite não automatizáveis | Relatório de verificação (`VAL`, `type: manual`) |
 <!-- kit:if safety -->
+| Verificação registrada | Critérios de aceite não automatizáveis | Relatório de verificação (`VAL`, `type: manual`) |
 | Validação em ambiente real | Critérios de aceite no ambiente real | `VAL` com `type: real-environment`, pelo gate de operação irreversível |
+<!-- kit:else -->
+| Verificação registrada | Critérios de aceite não automatizáveis | Relatório de verificação (`VAL`, `type: manual` ou `real-environment`) |
 <!-- kit:endif -->
 
 ## Camadas deste projeto
