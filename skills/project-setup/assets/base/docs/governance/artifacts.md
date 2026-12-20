@@ -134,8 +134,10 @@ Uma conferência `real-environment` só acontece depois da liberação do gate d
   registrada em `ADR`; a especificação cita o ADR e não guarda tabela de decisões com alternativas.
 - Perguntas em aberto só existem enquanto a especificação está `Draft`; antes de `In Review`, a resposta vai para o
   corpo ou para um ADR.
-- Uma especificação por capacidade. Acima do limite de tamanho (padrão de 800 linhas), ela é dividida por área em
-  especificações ligadas por `related`.
+- Uma especificação por capacidade. Acima do limite de tamanho (padrão de 800 linhas, ajustável em
+  `scripts/check-docs.conf` com `SPEC_MAX_LINES`), ela é dividida por área em especificações ligadas por `related`.
+  `sh scripts/check-docs.sh` avisa sobre especificação acima do limite, seção de perguntas em aberto em especificação
+  aprovada e artefato fora da pasta do catálogo.
 
 ## Rastreabilidade
 

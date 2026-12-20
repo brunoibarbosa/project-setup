@@ -20,7 +20,7 @@ Uma especificação aprovada com tarefas independentes o bastante para execuçã
 ## Pré-requisitos
 
 <!-- kit:if plans_repo -->
-- Plano `Active` / `Approved` ou especificação `Approved` (ou pedido na trilha curta ou mínima).
+- Plano `Active` ou especificação `Approved` (ou pedido na trilha curta ou mínima).
 <!-- kit:else -->
 - Especificação `Approved` ou pedido do mantenedor na trilha curta ou mínima.
 <!-- kit:endif -->

@@ -457,6 +457,46 @@ else
     fail "check-docs --release rejected Implemented SPEC or accepted an unknown option"
 fi
 
+# Warnings never fail: folder by prefix, pending section in approved SPEC, SPEC size (configurable)
+warn_dir="$tmp_root/checkdocs_warn"
+cp -R "$cd_dir" "$warn_dir"
+mkdir -p "$warn_dir/docs/adr"
+cat > "$warn_dir/docs/adr/ADR-004-misplaced.md" <<'EOF'
+---
+id: ADR-004
+title: Decisão fora do lugar
+status: Proposed
+created: 2026-12-03
+updated: 2026-12-03
+related: []
+---
+
+# ADR-004 — Fora do lugar
+EOF
+printf '\n## Decisões em aberto para a revisão\n\n- Qual formato?\n' >> "$warn_dir/docs/specs/SPEC-001-data-validation.md"
+printf 'SPEC_MAX_LINES=5\n' > "$warn_dir/scripts/check-docs.conf"
+warn_err="$tmp_root/checkdocs_warn.err"
+if ( cd "$warn_dir" && sh scripts/check-docs.sh >/dev/null 2>"$warn_err" ) \
+    && grep -q 'warning: artifact folder: docs/adr/ADR-004-misplaced.md' "$warn_err" \
+    && grep -q 'warning: spec pending section: docs/specs/SPEC-001-data-validation.md' "$warn_err" \
+    && grep -q 'warning: spec size: docs/specs/SPEC-001-data-validation.md' "$warn_err"; then
+    pass "check-docs warns (without failing) on misplaced artifact, pending section and SPEC size"
+else
+    fail "check-docs warnings missing or failing: $(cat "$warn_err")"
+fi
+printf 'SPEC_MAX_LINES=abc\n' > "$warn_dir/scripts/check-docs.conf"
+if ! ( cd "$warn_dir" && sh scripts/check-docs.sh >/dev/null 2>&1 ); then
+    pass "check-docs rejects invalid SPEC_MAX_LINES"
+else
+    fail "check-docs accepted invalid SPEC_MAX_LINES"
+fi
+clean_err="$tmp_root/checkdocs_clean_run.err"
+if ( cd "$cd_dir" && sh scripts/check-docs.sh >/dev/null 2>"$clean_err" ) && ! grep -q 'warning:' "$clean_err"; then
+    pass "check-docs prints no warnings on the valid fixture"
+else
+    fail "check-docs printed warnings on the valid fixture: $(cat "$clean_err")"
+fi
+
 echo "=== 4. --into, --diff, --upgrade, mode switching & legacy adoption ==="
 # 4a. Default profile flags (--new without profile flags)
 def_dir="$tmp_root/default_profile"

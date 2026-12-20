@@ -8,6 +8,12 @@
 #   - PLAN statuses match their directory (docs/plans/active vs docs/plans/completed);
 #   - all artifact ids are unique and every id referenced in related/superseded_by/Especificações exists;
 #   - VAL reports declare type manual or real-environment, when the field is present.
+# Warnings (printed, never fail the check):
+#   - numbered artifact outside its expected folder (ADR in docs/architecture/adr/, SPEC in docs/specs/,
+#     RES in docs/knowledge/research/, VAL in docs/quality/validations/, PLAN in docs/plans/);
+#   - Approved or Implemented SPEC with a heading about open or pending questions;
+#   - SPEC longer than SPEC_MAX_LINES (default 800; 0 disables).
+# Optional settings come from scripts/check-docs.conf (project-owned, not managed by the kit), e.g. SPEC_MAX_LINES=1200.
 #
 #   sh scripts/check-docs.sh             checks above
 #   sh scripts/check-docs.sh --release   also fails on SPECs still Approved (approved but not Implemented);
@@ -25,6 +31,21 @@ fi
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
+
+SPEC_MAX_LINES=800
+if [ -f scripts/check-docs.conf ]; then
+    . ./scripts/check-docs.conf
+fi
+case "$SPEC_MAX_LINES" in
+    ''|*[!0-9]*)
+        echo "check-docs: SPEC_MAX_LINES must be a non-negative integer (scripts/check-docs.conf)" >&2
+        exit 2
+        ;;
+esac
+
+warn() {
+    printf 'warning: %s\n' "$*" >&2
+}
 
 tmp_dir=$(mktemp -d)
 trap 'rm -rf "$tmp_dir"' 0 HUP INT TERM
@@ -425,6 +446,20 @@ while IFS= read -r f; do
     fi
 
     prefix=${id%%-*}
+    case "$prefix" in
+        ADR) exp_dir=docs/architecture/adr/ ;;
+        SPEC) exp_dir=docs/specs/ ;;
+        RES) exp_dir=docs/knowledge/research/ ;;
+        VAL) exp_dir=docs/quality/validations/ ;;
+        PLAN) exp_dir=docs/plans/ ;;
+        *) exp_dir='' ;;
+    esac
+    if [ -n "$exp_dir" ]; then
+        case "$f" in
+            "$exp_dir"*) ;;
+            *) warn "artifact folder: $f (expected under $exp_dir)" ;;
+        esac
+    fi
     fm_err="$tmp_dir/fm_err.txt"
     fm_refs="$tmp_dir/fm_refs.txt"
     : > "$fm_refs"
@@ -598,7 +633,26 @@ while IFS="$tab" read -r obj_file obj_ctx obj_id; do
     fi
 done < "$obj_refs_file"
 
-# 5. Release mode: every SPEC in Approved must be Implemented (or explicitly allowed out of the release).
+# 5. SPEC warnings: open-question sections in approved specs and size limit.
+while IFS="$tab" read -r spec_id spec_st spec_file; do
+    [ -n "$spec_id" ] || continue
+    case "$spec_st" in
+        Approved|Implemented)
+            pending=$(strip_md_noise "$spec_file" 0 | grep -inE '^#{1,6}[[:space:]].*(em aberto|pendente|a decidir|open question)' | head -n 3 || true)
+            if [ -n "$pending" ]; then
+                warn "spec pending section: $spec_file is $spec_st but still has: $(printf '%s' "$pending" | tr '\n' ';')"
+            fi
+            ;;
+    esac
+    if [ "$SPEC_MAX_LINES" -gt 0 ]; then
+        spec_lines=$(wc -l < "$spec_file" | tr -d ' ')
+        if [ "$spec_lines" -gt "$SPEC_MAX_LINES" ]; then
+            warn "spec size: $spec_file has $spec_lines lines (limit $SPEC_MAX_LINES); split it by area"
+        fi
+    fi
+done < "$spec_status_file"
+
+# 6. Release mode: every SPEC in Approved must be Implemented (or explicitly allowed out of the release).
 if [ "$release" -eq 1 ]; then
     allow=" ${CHECK_DOCS_RELEASE_ALLOW:-} "
     while IFS="$tab" read -r spec_id spec_st spec_file; do
