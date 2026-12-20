@@ -30,7 +30,7 @@ prosseguir, e o tamanho da cerimônia acompanha a trilha escolhida.
 
 - Entender o problema, escopo, fora de escopo e riscos. Se houver dúvida técnica relevante, registrar uma pesquisa (`RES`).
 - Atualizar os documentos vivos de produto quando surgirem novos objetivos, requisitos ou regras (`docs/product/vision.md`, `requirements.md`, `rules.md`).
-- Escrever ou atualizar a especificação (`SPEC`) com comportamento esperado, cenários e critérios de aceite verificáveis (`AC-n`).
+- Escrever ou atualizar a especificação (`SPEC`) com comportamento esperado, cenários e critérios de aceite verificáveis (`AC-n`). Uma atualização reescreve o trecho afetado no lugar ([evolução das especificações](artifacts.md#evolução-das-especificações)).
 <!-- kit:if ui -->
 - Se houver mudança visual, desenhar e registrar a aprovação do mantenedor na seção **Interface** da `SPEC` antes de implementar.
 <!-- kit:endif -->
@@ -38,6 +38,9 @@ prosseguir, e o tamanho da cerimônia acompanha a trilha escolhida.
 ### 2. Arquitetura (quando aplicável)
 
 - Necessária apenas quando a mudança exige decisão estrutural difícil de reverter ou contraria uma decisão existente.
+- Conta como estrutural: contrato entre partes, dado persistido, tecnologia ou estrutura de módulos, escopo do produto
+  (o que entra ou sai de uma versão) e política transversal (fuso, idioma, autenticação, tratamento comum de erros).
+  Uma decisão desse tipo tomada durante a escrita de uma `SPEC` também vira `ADR`, e a `SPEC` só o cita.
 - Registrar alternativas, decisão e consequências em um `ADR` e atualizar `docs/architecture/overview.md`.
 
 ### 3. Planejamento de execução
@@ -64,10 +67,11 @@ prosseguir, e o tamanho da cerimônia acompanha a trilha escolhida.
 ### 5. Revisão e Validação
 
 - Toda entrega é revisada por um contribuidor diferente do autor (pessoa ou agente de outro fornecedor/modelo quando aplicável).
+- Critério de aceite que não é verificável por teste automatizado é conferido e registrado em um relatório de verificação (`VAL`), no repositório.
 <!-- kit:if safety -->
-- Quando a validação exigir conferência em ambiente real, passar pelo gate de operação irreversível e registrar o relatório `VAL`.
+- Quando a conferência exigir ambiente real, passar pelo gate de operação irreversível e registrar o `VAL` com `type: real-environment`.
 <!-- kit:endif -->
-- Com os critérios verificados e aprovados, a `SPEC` passa a `Implemented`.
+- Com todos os critérios verificados, o autor (ou o orquestrador) propõe `Implemented` com a tabela critério -> evidência (teste ou `VAL`); o mantenedor aprova alterando o estado ([estados das especificações](artifacts.md#especificações-spec)).
 
 ### 6. Evolução
 
@@ -102,7 +106,7 @@ Gates são pontos que exigem liberação explícita do mantenedor, independentem
 | Mudança visual | Qualquer alteração de tela, componente, ícone, cor ou texto da interface | Design aprovado antes do código, registrado na especificação |
 <!-- kit:endif -->
 | Decisão estrutural | Decisão difícil de reverter ou que contraria um ADR | ADR aceito |
-| Versão | Publicação de uma versão | Definition of Done geral e aprovação do mantenedor |
+| Versão | Publicação de uma versão | Definition of Done geral, especificações da versão em `Implemented` (`sh scripts/check-docs.sh --release`) e aprovação do mantenedor |
 
 ## Definition of Ready
 
@@ -124,20 +128,41 @@ Uma entrega está concluída quando:
 - o comportamento atende aos critérios de aceite da especificação (quando aplicável);
 - o código compila e `sh scripts/verify.sh` passa (formatação, lint e testes);
 - `sh scripts/check-docs.sh` e `sh scripts/sync-agent-adapters.sh --check` passam;
-- a documentação afetada foi atualizada no mesmo trabalho;
+- a documentação afetada foi atualizada no mesmo trabalho, conforme a tabela de [documentos vivos](#documentos-vivos);
 <!-- kit:if safety -->
 - nenhuma operação irreversível aconteceu sem o gate correspondente;
 <!-- kit:endif -->
 - o trabalho foi revisado por um contribuidor diferente do autor.
+
+### Documentos vivos
+
+Cada tipo de mudança arrasta os documentos abaixo, no mesmo trabalho:
+
+| Mudança | Documento a atualizar |
+|---|---|
+| Componente, adaptador, contrato entre partes ou tecnologia novo, removido ou trocado | `docs/architecture/overview.md` |
+| Escopo do produto (o que entra ou sai de uma versão) ou objetivo novo | `docs/product/vision.md` e `docs/product/roadmap.md` |
+| Requisito ou regra de negócio novo ou alterado | `docs/product/requirements.md` ou `docs/product/rules.md` |
+| Camada, ambiente ou comando de teste novo, ou mudança relevante no tempo da suíte | `docs/quality/test-strategy.md` e o perfil do projeto |
+| Comando de build, execução, formatação, lint ou teste novo ou alterado | Perfil do projeto (Comandos) e `scripts/verify.conf` |
+| Regra de código própria da stack | `docs/governance/coding-standards.md` (Regras da stack) |
+| Mudança visível a quem usa ou integra | `CHANGELOG.md`, na seção da próxima versão |
 
 ## Aprovação
 
 O mantenedor aprova um artefato alterando o seu estado em um commit (ou aprovando o PR que contém essa mudança), depois
 da revisão por um contribuidor diferente do autor.
 
+Uma mudança em artefato já aprovado (por exemplo, uma `SPEC` `Approved` ou `Implemented`) volta o estado para
+`In Review` e passa pela mesma revisão e aprovação. A aprovação do estado fica no cabeçalho e no commit, nunca no
+corpo nem no Histórico do artefato.
+<!-- kit:if ui -->
+A exceção é o registro da aprovação do design na seção **Interface** da `SPEC`, exigido pelo gate de mudança visual.
+<!-- kit:endif -->
+
 ## Branches e commits
 
-Os nomes exatos ficam no [perfil do projeto](project-profile.md#branches):
+Os nomes exatos e a estratégia de merge da release ficam no [perfil do projeto](project-profile.md#branches):
 
 | Papel | Uso |
 |---|---|
@@ -156,3 +181,27 @@ Refs: <IDs relacionados, quando houver>
 ```
 
 Tipos usados: `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `chore`.
+
+## Versões
+
+Uma versão sai da branch de trabalho. O detalhe do histórico de mudanças e do aviso de terceiros está em
+[coding-standards.md](coding-standards.md#versionamento).
+
+- **Pré-condições:** Definition of Done geral, especificações da versão em `Implemented`
+  (`sh scripts/check-docs.sh --release`), histórico de mudanças e `THIRD_PARTY_NOTICES.md` atualizados no commit de
+  versão, revisão por outro contribuidor e liberação do mantenedor (gate Versão).
+- **Estratégia de merge:** definida no [perfil do projeto](project-profile.md#branches).
+  - `merge` (padrão): a branch de trabalho entra na principal sem squash (merge commit ou fast-forward), e as duas
+    mantêm o histórico ligado.
+  - `squash`: logo depois da tag, a principal volta para a branch de trabalho por merge, antes de qualquer outro
+    commit nela; sem isso, as duas branches perdem a base comum.
+- **Primeira versão:** se a branch principal não existe, ela nasce da branch de trabalho no commit de versão. Se já
+  existe com outro histórico (por exemplo, só um commit inicial), o primeiro merge usa
+  `--allow-unrelated-histories`, com confirmação do mantenedor; a principal nunca é reescrita.
+- **Pull request de release:** é a única exceção à regra de pull request para a branch de trabalho; vai da branch de
+  trabalho para a principal.
+- **Tag:** `vX.Y.Z`, criada no commit que a principal recebeu.
+- **Quem executa:** liberar a versão, integrar na principal, criar a tag e publicar cabem ao mantenedor. A liberação
+  nunca é delegada. Integrar, criar a tag e publicar podem ser delegados a um agente por registro explícito do
+  mantenedor (no pull request de release ou na ferramenta de orquestração), com os comandos exatos; o agente executa
+  só esses comandos e relata o resultado (commit integrado, tag e publicação).

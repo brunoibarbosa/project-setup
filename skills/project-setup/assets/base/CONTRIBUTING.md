@@ -94,5 +94,5 @@ Tipos usados: `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `chore
 
 ## Revisão
 
-Pull requests têm como destino a branch de trabalho, nunca a branch principal (definidas em [project-profile.md](docs/governance/project-profile.md#branches)). O template de PR traz o checklist de validação.
+Pull requests têm como destino a branch de trabalho (definida em [project-profile.md](docs/governance/project-profile.md#branches)). A única exceção é o pull request de release, da branch de trabalho para a principal ([versões](docs/governance/process.md#versões)). O template de PR traz o checklist de validação.
 Uma entrega só é integrada depois de revisão por um contribuidor diferente do autor.

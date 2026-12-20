@@ -37,15 +37,15 @@ qualidade. Pessoas e agentes de IA leem os mesmos documentos.
 | `docs/plans/` | Planos temporários de execução (`PLAN`) em andamento (removidos ao integrar) |
 <!-- kit:endif -->
 | `docs/knowledge/` | Pesquisas técnicas (`RES`) |
-| [`quality/`](quality/) | Estratégia de testes e validações |
+| [`quality/`](quality/) | Estratégia de testes e relatórios de verificação (`VAL`, em `docs/quality/validations/`) |
 | [`templates/`](templates/) | Modelos dos artefatos numerados |
 
 <!-- kit:if plans_repo -->
-As pastas de artefatos (`docs/specs/`, `docs/architecture/adr/`, `docs/knowledge/research/`, `docs/plans/`) são criadas
-quando recebem o primeiro arquivo.
+As pastas de artefatos (`docs/specs/`, `docs/architecture/adr/`, `docs/knowledge/research/`, `docs/quality/validations/`,
+`docs/plans/`) são criadas quando recebem o primeiro arquivo.
 <!-- kit:else -->
-As pastas de artefatos (`docs/specs/`, `docs/architecture/adr/`, `docs/knowledge/research/`) são criadas quando recebem
-o primeiro arquivo.
+As pastas de artefatos (`docs/specs/`, `docs/architecture/adr/`, `docs/knowledge/research/`, `docs/quality/validations/`)
+são criadas quando recebem o primeiro arquivo.
 <!-- kit:endif -->
 
 ## Idiomas

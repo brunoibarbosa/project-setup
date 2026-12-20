@@ -56,7 +56,9 @@ no lugar certo, sem aplicar nada antes da revisão e da aprovação.
 <!-- kit:endif -->
 7. Entregar o relatório para revisão por um agente de outro fornecedor e depois para aprovação do mantenedor, item
    por item.
-8. Aplicar apenas as propostas aprovadas, cada uma pelo caminho do seu destino:
+8. Aplicar apenas as propostas aprovadas, cada uma pelo caminho do seu destino. Uma lição que muda arquivo
+   instalado pelo kit `project-setup` (skills, papéis, workflows e templates de `.agents/`) vira customização local e
+   gera conflito no próximo upgrade do kit: registre-a também como proposta ao repositório do kit.
    - em `.agents/`, o orquestrador aplica, em commit com o motivo e a execução de origem na mensagem; se uma skill
      mudou, executar `sh scripts/sync-agent-adapters.sh`;
    - em artefatos de `docs/`, pelo workflow correspondente;

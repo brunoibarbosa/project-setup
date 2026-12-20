@@ -21,18 +21,20 @@ if [ ! -f "$conf" ]; then
 fi
 . "$conf"
 
-for name in FMT_CMD LINT_CMD TEST_CMD; do
-    eval "value=\${$name:-}"
-    case "$value" in
-        ""|"<"*)
-            echo "verify: preencha $name em scripts/verify.conf (ver scripts/verify.conf.example)" >&2
-            exit 1
-            ;;
-    esac
-done
-
 : "${CODE_PATHS:=^(src/|tests/)}"
 : "${SCOPED_TEST_CMD:=}"
+
+check_code_cmds() {
+    for name in FMT_CMD LINT_CMD TEST_CMD; do
+        eval "value=\${$name:-}"
+        case "$value" in
+            ""|"<"*)
+                echo "verify: preencha $name em scripts/verify.conf (ver scripts/verify.conf.example)" >&2
+                exit 1
+                ;;
+        esac
+    done
+}
 
 run() {
     echo "verify: $*"
@@ -76,6 +78,8 @@ if [ "$staged" -eq 1 ]; then
         exit 0
     fi
 fi
+
+check_code_cmds
 
 run "$FMT_CMD"
 run "$LINT_CMD"

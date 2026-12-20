@@ -1,5 +1,5 @@
 #!/bin/sh
-# Automated test suite for agent-project-kit (project-setup).
+# Automated test suite for the project-setup skill.
 # Exercises manifest integrity, all 24 profile combinations, check-docs.sh,
 # --into / --diff / --upgrade / mode switching / legacy adoption, and verify.sh --staged.
 set -eu
@@ -41,6 +41,14 @@ assert_file() {
 assert_no_file() {
     [ ! -e "$1" ] || { echo "  unexpected file: $1" >&2; return 1; }
 }
+
+echo "=== 0. Version consistency ==="
+changelog_top=$(awk '/^## \[[0-9]+\.[0-9]+\.[0-9]+\]/ { sub(/^## \[/, ""); sub(/\].*$/, ""); print; exit }' "$root/CHANGELOG.md")
+if [ "$changelog_top" = "$kit_version" ] && ! grep -qE 'versão empacotada com a skill \(' "$root/README.md"; then
+    pass "VERSION ($kit_version) matches the top of CHANGELOG.md and README.md has no hardcoded version"
+else
+    fail "VERSION ($kit_version) differs from CHANGELOG.md top ($changelog_top) or README.md hardcodes a version"
+fi
 
 echo "=== 1. Manifest 1:1 integrity ==="
 disk_list="$tmp_root/disk.txt"
@@ -97,13 +105,12 @@ for mode in lean orchestrated; do
 
                 # Check module file presence/absence
                 mod_ok=1
+                assert_file "$d/docs/templates/validation.md" || mod_ok=0
                 if [ "$s_val" -eq 1 ]; then
                     assert_file "$d/docs/governance/safety.md" || mod_ok=0
-                    assert_file "$d/docs/templates/validation.md" || mod_ok=0
                     assert_file "$d/.agents/skills/investigation/SKILL.md" || mod_ok=0
                 else
                     assert_no_file "$d/docs/governance/safety.md" || mod_ok=0
-                    assert_no_file "$d/docs/templates/validation.md" || mod_ok=0
                     assert_no_file "$d/.agents/skills/investigation/SKILL.md" || mod_ok=0
                 fi
 
@@ -384,6 +391,20 @@ related: []
 # FR-002 — Requisito legado
 EOF
 
+mkdir -p "$cd_dir/docs/quality/validations"
+cat > "$cd_dir/docs/quality/validations/VAL-001-manual-check.md" <<'EOF'
+---
+id: VAL-001
+title: Conferência manual da validação
+type: manual
+created: 2026-12-02
+updated: 2026-12-02
+related: [SPEC-001]
+---
+
+# VAL-001 — Conferência manual
+EOF
+
 printf '# Nota\n\n[Voltar](README.md)\n' > "$cd_dir/docs/note with spaces.md"
 
 if ( cd "$cd_dir" && sh scripts/check-docs.sh >/dev/null 2>&1 ); then
@@ -423,7 +444,87 @@ check_neg "unresolved_req_objective" 'printf "| NFR-010 | Objetivo inexistente |
 check_neg "unresolved_vision_metric_objective" 'printf "| O9 | Sem objetivo | 1 |\n" >> docs/product/vision.md'
 check_neg "duplicate_vision_objective" 'awk "{ print } /^## Objetivos/ { o=1 } o && /^[|].*O2/ { print \"| O1 | Duplicado |\"; o=0 }" docs/product/vision.md > docs/product/vision.md.tmp && mv docs/product/vision.md.tmp docs/product/vision.md'
 check_neg "escaped_pipe_unresolved_spec" 'printf "%s\n" "| **NFR-011** | Aceitar X \| Y | < 10ms | O1 | SPEC-999 |" >> docs/product/requirements.md'
+check_neg "val_bad_type" 'sed "s/^type: manual/type: automatic/" docs/quality/validations/VAL-001-manual-check.md > v.tmp && mv v.tmp docs/quality/validations/VAL-001-manual-check.md'
 check_neg "duplicate_bold_prod_id" 'printf "%s\n" "| **FR-003** | Duplicado em negrito | < 10ms | O1 | SPEC-001 |" >> docs/product/requirements.md'
+
+# --release: an Approved SPEC fails unless allowed out of the release; Implemented passes
+if ! ( cd "$cd_dir" && sh scripts/check-docs.sh --release >/dev/null 2>&1 ) \
+    && ( cd "$cd_dir" && CHECK_DOCS_RELEASE_ALLOW="SPEC-001" sh scripts/check-docs.sh --release >/dev/null 2>&1 ); then
+    pass "check-docs --release rejects Approved SPEC and honors CHECK_DOCS_RELEASE_ALLOW"
+else
+    fail "check-docs --release did not reject Approved SPEC or ignored CHECK_DOCS_RELEASE_ALLOW"
+fi
+# VAL compatibility and edge cases; --release lists Draft/In Review without failing; CRLF and separators
+edge_dir="$tmp_root/checkdocs_edge"
+cp -R "$cd_dir" "$edge_dir"
+printf -- '---\nid: VAL-002\ntitle: Legado sem tipo\ncreated: 2026-12-02\nupdated: 2026-12-02\nrelated: []\n---\n' > "$edge_dir/docs/quality/validations/VAL-002-legacy.md"
+printf -- '---\r\nid: VAL-003\r\ntitle: Ambiente real\r\ntype: real-environment\r\ncreated: 2026-12-02\r\nupdated: 2026-12-02\r\nrelated: []\r\n---\r\n' > "$edge_dir/docs/quality/validations/VAL-003-real.md"
+printf -- '---\nid: SPEC-002\ntitle: Futura\nstatus: Draft\ncreated: 2026-12-02\nupdated: 2026-12-02\nrelated: []\n---\n' > "$edge_dir/docs/specs/SPEC-002-future.md"
+printf -- '---\r\nid: SPEC-003\r\ntitle: Aprovada CRLF\r\nstatus: Approved\r\ncreated: 2026-12-02\r\nupdated: 2026-12-02\r\nrelated: []\r\n---\r\n' > "$edge_dir/docs/specs/SPEC-003-crlf.md"
+edge_out="$tmp_root/checkdocs_edge.out"
+if ( cd "$edge_dir" && sh scripts/check-docs.sh >/dev/null 2>&1 ) \
+    && ! ( cd "$edge_dir" && CHECK_DOCS_RELEASE_ALLOW="SPEC-001" sh scripts/check-docs.sh --release >/dev/null 2>&1 ) \
+    && ( cd "$edge_dir" && CHECK_DOCS_RELEASE_ALLOW="SPEC-001,SPEC-003" sh scripts/check-docs.sh --release >"$edge_out" 2>&1 ) \
+    && grep -q 'SPEC-002 is Draft' "$edge_out"; then
+    pass "check-docs accepts VAL without type and with CRLF real-environment; --release handles CRLF, Draft and comma lists"
+else
+    fail "check-docs VAL/--release edge cases failed"
+fi
+check_neg "val_empty_type" 'sed "s/^type: manual/type:/" docs/quality/validations/VAL-001-manual-check.md > v.tmp && mv v.tmp docs/quality/validations/VAL-001-manual-check.md'
+
+rel_dir="$tmp_root/checkdocs_release"
+cp -R "$cd_dir" "$rel_dir"
+sed 's/^status: Approved/status: Implemented/' "$rel_dir/docs/specs/SPEC-001-data-validation.md" > "$rel_dir/spec.tmp"
+mv "$rel_dir/spec.tmp" "$rel_dir/docs/specs/SPEC-001-data-validation.md"
+if ( cd "$rel_dir" && sh scripts/check-docs.sh --release >/dev/null 2>&1 ) \
+    && ! ( cd "$rel_dir" && sh scripts/check-docs.sh --bogus >/dev/null 2>&1 ); then
+    pass "check-docs --release accepts Implemented SPEC and rejects unknown options"
+else
+    fail "check-docs --release rejected Implemented SPEC or accepted an unknown option"
+fi
+
+# Warnings never fail: folder by prefix, pending section in approved SPEC, SPEC size (configurable)
+warn_dir="$tmp_root/checkdocs_warn"
+cp -R "$cd_dir" "$warn_dir"
+mkdir -p "$warn_dir/docs/adr"
+cat > "$warn_dir/docs/adr/ADR-004-misplaced.md" <<'EOF'
+---
+id: ADR-004
+title: Decisão fora do lugar
+status: Proposed
+created: 2026-12-03
+updated: 2026-12-03
+related: []
+---
+
+# ADR-004 — Fora do lugar
+EOF
+printf '\n## Decisões em aberto para a revisão\n\n- Qual formato?\n' >> "$warn_dir/docs/specs/SPEC-001-data-validation.md"
+printf '\n```text\nbloco\n```\n\n### Cenário 9 — Envio com pagamento pendente\n' >> "$warn_dir/docs/specs/SPEC-001-data-validation.md"
+printf 'SPEC_MAX_LINES=5\r\n' > "$warn_dir/scripts/check-docs.conf"
+warn_err="$tmp_root/checkdocs_warn.err"
+if ( cd "$warn_dir" && sh scripts/check-docs.sh >/dev/null 2>"$warn_err" ) \
+    && grep -q 'warning: artifact folder: docs/adr/ADR-004-misplaced.md' "$warn_err" \
+    && grep -q 'warning: spec pending section: docs/specs/SPEC-001-data-validation.md' "$warn_err" \
+    && grep -q 'warning: spec size: docs/specs/SPEC-001-data-validation.md' "$warn_err" \
+    && ! grep -q 'pagamento pendente' "$warn_err" \
+    && grep -q "$(grep -n 'Decisões em aberto' "$warn_dir/docs/specs/SPEC-001-data-validation.md" | cut -d: -f1):## Decisões em aberto" "$warn_err"; then
+    pass "check-docs warns (without failing) on misplaced artifact, pending section and SPEC size"
+else
+    fail "check-docs warnings missing or failing: $(cat "$warn_err")"
+fi
+printf 'SPEC_MAX_LINES=abc\n' > "$warn_dir/scripts/check-docs.conf"
+if ! ( cd "$warn_dir" && sh scripts/check-docs.sh >/dev/null 2>&1 ); then
+    pass "check-docs rejects invalid SPEC_MAX_LINES"
+else
+    fail "check-docs accepted invalid SPEC_MAX_LINES"
+fi
+clean_err="$tmp_root/checkdocs_clean_run.err"
+if ( cd "$cd_dir" && sh scripts/check-docs.sh >/dev/null 2>"$clean_err" ) && ! grep -q 'warning:' "$clean_err"; then
+    pass "check-docs prints no warnings on the valid fixture"
+else
+    fail "check-docs printed warnings on the valid fixture: $(cat "$clean_err")"
+fi
 
 echo "=== 4. --into, --diff, --upgrade, mode switching & legacy adoption ==="
 # 4a. Default profile flags (--new without profile flags)
@@ -573,6 +674,46 @@ if sh "$scaffold" --upgrade "$v01_proj" --force-managed --no-hook >/dev/null 2>&
     pass "legacy v0.1 --force-managed upgraded scripts/check-docs.sh to v0.2 while preserving owned/hybrid conflicts"
 else
     fail "legacy v0.1 --force-managed failed"
+fi
+
+# 4g2. Upgrade from v0.2.0: safety project keeps validation.md tracked; no-safety project receives it
+v02_skill="$tmp_root/v02_skill"
+mkdir -p "$v02_skill"
+git -C "$root" archive v0.2.0 -- skills/project-setup | tar -x -C "$v02_skill"
+v02_ok=1
+for v02_safety in --safety --no-safety; do
+    v02_proj="$tmp_root/v02_proj$v02_safety"
+    sh "$v02_skill/skills/project-setup/scripts/scaffold.sh" --new "$v02_proj" --mode orchestrated "$v02_safety" --plans archive --no-hook >/dev/null 2>&1 || v02_ok=0
+    if ! sh "$scaffold" --upgrade "$v02_proj" --no-hook >/dev/null 2>&1 \
+        || ! assert_file "$v02_proj/docs/templates/validation.md" \
+        || ! grep -q 'docs/templates/validation\.md' "$v02_proj/.agents/kit-manifest" \
+        || ! grep -qx "KIT_VERSION=$kit_version" "$v02_proj/.agents/kit-manifest" \
+        || ! grep -q '^type: manual' "$v02_proj/docs/templates/validation.md" \
+        || ! sh "$scaffold" --diff "$v02_proj" --strict >/dev/null 2>&1 \
+        || ! ( cd "$v02_proj" && sh scripts/check-docs.sh >/dev/null 2>&1 ); then
+        echo "  upgrade from v0.2.0 failed for $v02_safety" >&2
+        v02_ok=0
+    fi
+done
+v02_cust="$tmp_root/v02_custom"
+sh "$v02_skill/skills/project-setup/scripts/scaffold.sh" --new "$v02_cust" --mode orchestrated --no-safety --plans external --no-hook >/dev/null 2>&1 || v02_ok=0
+printf '\nCamada local de integração\n' >> "$v02_cust/docs/quality/test-strategy.md"
+printf '\nNota local do perfil\n' >> "$v02_cust/docs/governance/project-profile.md"
+v02_err="$tmp_root/v02_custom.err"
+sh "$scaffold" --upgrade "$v02_cust" --no-hook >/dev/null 2>"$v02_err" || true
+if ! grep -q 'conflito: docs/quality/test-strategy\.md' "$v02_err" \
+    || ! grep -q 'Camada local de integração' "$v02_cust/docs/quality/test-strategy.md" \
+    || ! grep -q 'Nota local do perfil' "$v02_cust/docs/governance/project-profile.md" \
+    || sh "$scaffold" --diff "$v02_cust" --strict >/dev/null 2>&1 \
+    || ! sh "$scaffold" --upgrade "$v02_cust" --accept-conflicts --no-hook >/dev/null 2>&1 \
+    || ! sh "$scaffold" --diff "$v02_cust" --strict >/dev/null 2>&1; then
+    echo "  upgrade from v0.2.0 with customized hybrid/owned failed" >&2
+    v02_ok=0
+fi
+if [ "$v02_ok" -eq 1 ]; then
+    pass "upgrade from v0.2.0 (safety, no-safety and customized hybrid/owned) tracks the base VAL template and conflicts"
+else
+    fail "upgrade from v0.2.0 failed"
 fi
 
 # 4h. Validation errors: invalid --adapters, corrupted kit-manifest, and renderer syntax errors
@@ -736,6 +877,24 @@ fi
 
 ph_noui="$tmp_root/ph_noui"
 sh "$scaffold" --new "$ph_noui" --mode lean --no-safety --no-ui --plans external --no-hook >/dev/null
+if grep -q '{{RELEASE_MERGE}}' "$ph_noui/docs/governance/project-profile.md" \
+    && grep -q '{{NOTICES_CMD}}' "$ph_noui/docs/governance/project-profile.md" \
+    && grep -q '^## Versões$' "$ph_noui/docs/governance/process.md" \
+    && grep -q 'THIRD_PARTY_NOTICES.md' "$ph_noui/docs/governance/coding-standards.md" \
+    && grep -q 'RELEASE_MERGE' "$root/skills/project-setup/SKILL.md" \
+    && grep -q 'NOTICES_CMD' "$root/skills/project-setup/SKILL.md"; then
+    pass "lean profile carries release rules (merge strategy, notices) and SKILL.md asks for the new fields"
+else
+    fail "release rules or new profile fields missing in lean profile or SKILL.md"
+fi
+if grep -q '^### Documentos vivos$' "$ph_noui/docs/governance/process.md" \
+    && grep -q '^## Regras da stack$' "$ph_noui/docs/governance/coding-standards.md" \
+    && grep -q '^## Camadas deste projeto$' "$ph_noui/docs/quality/test-strategy.md" \
+    && grep -q 'Camadas deste projeto' "$root/skills/project-setup/SKILL.md"; then
+    pass "living-documents table, stack rules and project test layers present; SKILL.md fills them"
+else
+    fail "living-documents table, stack rules or project test layers missing"
+fi
 if ! grep -q '^## Interface$' "$ph_noui/docs/templates/spec.md"; then
     pass "SPEC template omits ## Interface when --no-ui"
 else
@@ -807,6 +966,77 @@ if ( cd "$git_dir" && sh scripts/verify.sh --staged >/dev/null 2>&1 ); then
     fail "verify.sh --staged should fail on broken Markdown link"
 else
     pass "verify.sh --staged caught broken Markdown link"
+fi
+
+# Docs-only commit must pass with an incomplete verify.conf; a code commit must still require the commands
+(
+    cd "$git_dir"
+    git reset -q --hard
+    printf 'FMT_CMD="<comando de formatação>"\nLINT_CMD=""\nTEST_CMD="<comando de testes>"\n' > scripts/verify.conf
+    printf '\nNota de documentação.\n' >> README.md
+    git add README.md
+)
+if ( cd "$git_dir" && sh scripts/verify.sh --staged >/dev/null 2>&1 ); then
+    pass "verify.sh --staged accepts a docs-only commit with incomplete verify.conf"
+else
+    fail "verify.sh --staged required code commands on a docs-only commit"
+fi
+(
+    cd "$git_dir"
+    mkdir -p src
+    printf 'code\n' > src/app.txt
+    git add src/app.txt
+)
+incomplete_err="$tmp_root/verify_incomplete.err"
+if ! ( cd "$git_dir" && sh scripts/verify.sh --staged >/dev/null 2>"$incomplete_err" ) \
+    && grep -q 'preencha FMT_CMD' "$incomplete_err"; then
+    pass "verify.sh --staged requires code commands when the commit touches code"
+else
+    fail "verify.sh --staged did not require code commands on a code commit"
+fi
+if ! ( cd "$git_dir" && sh scripts/verify.sh >/dev/null 2>&1 ); then
+    pass "verify.sh (full) requires code commands"
+else
+    fail "verify.sh (full) ran with incomplete verify.conf"
+fi
+
+# Full and scoped runs call the configured commands with the expected arguments
+(
+    cd "$git_dir"
+    git reset -q --hard
+    rm -rf src
+    cat > scripts/verify.conf <<'EOF'
+FMT_CMD="echo fmt >> verify.log"
+LINT_CMD="echo lint >> verify.log"
+TEST_CMD="echo test >> verify.log; echo"
+SCOPED_TEST_CMD=""
+CODE_PATHS='^(src/|tests/)'
+EOF
+    rm -f verify.log
+    sh scripts/verify.sh >/dev/null 2>&1
+)
+if [ "$(tr '\n' ' ' < "$git_dir/verify.log")" = "fmt lint test " ]; then
+    pass "verify.sh (full) runs formatting, lint and full tests"
+else
+    fail "verify.sh (full) did not run fmt, lint and test in order"
+fi
+scoped_out=$(cd "$git_dir" && sh scripts/verify.sh -- pkg/a -run X 2>&1 || true)
+if printf '%s\n' "$scoped_out" | grep -q '^pkg/a -run X$' \
+    && printf '%s\n' "$scoped_out" | grep -q 'escopo indicado passaram'; then
+    pass "verify.sh -- <args> passes the arguments to TEST_CMD when SCOPED_TEST_CMD is empty"
+else
+    fail "verify.sh -- <args> did not forward arguments to TEST_CMD"
+fi
+(
+    cd "$git_dir"
+    sed 's/^SCOPED_TEST_CMD=""/SCOPED_TEST_CMD="echo scoped"/' scripts/verify.conf > scripts/verify.conf.tmp
+    mv scripts/verify.conf.tmp scripts/verify.conf
+)
+scoped_out=$(cd "$git_dir" && sh scripts/verify.sh -- pkg/b 2>&1 || true)
+if printf '%s\n' "$scoped_out" | grep -q '^scoped pkg/b$'; then
+    pass "verify.sh -- <args> uses SCOPED_TEST_CMD when set"
+else
+    fail "verify.sh -- <args> ignored SCOPED_TEST_CMD"
 fi
 
 echo

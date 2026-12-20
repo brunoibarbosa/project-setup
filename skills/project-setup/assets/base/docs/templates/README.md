@@ -16,6 +16,4 @@ Modelos dos artefatos numerados definidos em [artifacts.md](../governance/artifa
 <!-- kit:if plans_repo -->
 | [plan.md](plan.md) | `PLAN` |
 <!-- kit:endif -->
-<!-- kit:if safety -->
 | [validation.md](validation.md) | `VAL` |
-<!-- kit:endif -->

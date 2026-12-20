@@ -28,6 +28,7 @@ repetir fatos do projeto. Substitua todos os placeholders {{...}}. -->
 | Lint | `{{LINT_CMD}}` |
 | Testes | `{{TEST_CMD}}` |
 | Teste focado | `{{SCOPED_TEST_CMD}}` |
+| Aviso de terceiros | `{{NOTICES_CMD}}` |
 | Verificação completa | `sh scripts/verify.sh` |
 
 ## Branches
@@ -36,6 +37,9 @@ repetir fatos do projeto. Substitua todos os placeholders {{...}}. -->
 |---|---|
 | `{{MAIN_BRANCH}}` | Versões publicadas |
 | `{{WORK_BRANCH}}` | Trabalho do dia a dia |
+
+Estratégia de merge da release: `{{RELEASE_MERGE}}` (`merge` ou `squash`, conforme
+[process.md](process.md#versões)).
 
 ## Domínio e riscos
 

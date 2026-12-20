@@ -10,6 +10,10 @@ superseded_by:
 
 # SPEC-000 — <título>
 
+<!-- Esta especificação descreve o comportamento vigente. Uma mudança reescreve o trecho afetado no lugar, sem
+marcadores de onda, lote, versão ou data no corpo. Decisões estruturais ficam em ADR, citado aqui e em `related`.
+Regras em docs/governance/artifacts.md, seção "Evolução das especificações". -->
+
 ## Resumo
 
 <!-- O que esta especificação cobre, em poucas frases. -->
@@ -40,19 +44,12 @@ formatos de entrada/saída e sequência de operações. -->
 
 ## Critérios de aceite
 
-<!-- kit:if safety -->
-<!-- Cada critério é verificável por teste ou por validação registrada. Testes de aceite citam "SPEC-000 AC-n". -->
+<!-- Cada critério é verificável por teste automatizado ou, quando não automatizável, por relatório de verificação
+(`VAL`). Testes de aceite citam "SPEC-000 AC-n"; a coluna Verificação indica o teste ou o `VAL` previsto. -->
 
 | ID | Critério | Verificação |
 |---|---|---|
-| AC-1 | | teste / validação |
-<!-- kit:else -->
-<!-- Cada critério é verificável por teste automatizado ou conferência registrada. Testes de aceite citam "SPEC-000 AC-n". -->
-
-| ID | Critério | Verificação |
-|---|---|---|
-| AC-1 | | teste |
-<!-- kit:endif -->
+| AC-1 | | teste / VAL |
 
 ## Casos-limite
 
@@ -95,4 +92,5 @@ formatos de entrada/saída e sequência de operações. -->
 <!-- kit:endif -->
 ## Histórico
 
-<!-- Apenas mudanças de comportamento, com data e motivo. -->
+<!-- Uma linha por mudança de comportamento: "- AAAA-MM-DD — <seções alteradas> — <motivo curto>". Sem decisões,
+aprovações nem o texto anterior: o texto anterior fica no histórico do git e as decisões estruturais, em ADR. -->

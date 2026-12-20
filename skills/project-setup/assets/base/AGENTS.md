@@ -53,7 +53,7 @@ Resumo; o detalhe está no documento indicado.
 <!-- kit:endif -->
 - Comportamento novo começa pela especificação. ([principles](docs/governance/principles.md))
 - Nunca aprovar o próprio trabalho; toda entrega é revisada por outro contribuidor, pessoa ou agente. ([.agents](.agents/README.md#regras-comuns))
-- Nunca alterar a branch principal (definida em [project-profile.md](docs/governance/project-profile.md#branches)). ([.agents](.agents/README.md#regras-comuns))
+- Nunca alterar a branch principal (definida em [project-profile.md](docs/governance/project-profile.md#branches)), salvo delegação explícita do mantenedor na publicação de versão. ([process](docs/governance/process.md#versões))
 - Nunca inventar requisitos, decisões ou fatos: escalar. ([.agents](.agents/README.md#regras-comuns))
 - Documentação afetada é atualizada no mesmo trabalho. ([process](docs/governance/process.md#definition-of-done))
 - Nenhum segredo, dado pessoal ou configuração local versionado. ([coding-standards](docs/governance/coding-standards.md#segurança))
@@ -83,6 +83,7 @@ Definition of Done.
 | Correção ou ajuste dentro de uma especificação existente | [Trilha curta](docs/governance/process.md#trilhas) |
 | Texto, refatoração sem mudança de comportamento ou atualização de dependência | [Trilha mínima](docs/governance/process.md#trilhas) |
 | Decisão estrutural difícil de reverter | [ADR](docs/governance/process.md#gates) (`docs/architecture/adr/`) |
+| Publicação de versão | [Versões](docs/governance/process.md#versões) |
 <!-- kit:if ui -->
 | Qualquer mudança visual | [Gate visual](docs/governance/process.md#gates) |
 <!-- kit:endif -->
@@ -98,6 +99,8 @@ Definition of Done.
 ## Convenções
 
 - Documentos em português; nomes de pastas, arquivos, identificadores e estados em inglês.
+- Cada artefato tem local fixo: ADRs em `docs/architecture/adr/`, especificações em `docs/specs/`; os demais no
+  [catálogo](docs/governance/artifacts.md#catálogo).
 - Commits em [Conventional Commits](docs/governance/process.md#branches-e-commits), descrição em português, sem
   emoji.
 - Trabalho na branch de trabalho; a branch principal só recebe versões publicadas (nomes em [project-profile.md](docs/governance/project-profile.md#branches)).

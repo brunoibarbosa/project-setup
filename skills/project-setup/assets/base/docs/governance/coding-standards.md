@@ -55,6 +55,12 @@ comandos e ferramentas estão no [perfil do projeto](project-profile.md).
 - Toda implementação de uma mesma interface passa pela mesma bateria de testes de contrato.
 - Dados de referência gravados nunca são regenerados automaticamente a partir do código que verificam.
 
+## Regras da stack
+
+<!-- Regras próprias da linguagem, do framework e das ferramentas deste projeto (por exemplo, organização de pacotes,
+convenções do framework, padrões de concorrência). Ficam aqui, e não em outro documento de padrões; só entra o que
+está verificado no repositório ou foi confirmado pelo mantenedor. -->
+
 ## Formatação e lint
 
 - O formatter do projeto é obrigatório; a configuração fica versionada.
@@ -67,7 +73,8 @@ comandos e ferramentas estão no [perfil do projeto](project-profile.md).
 - Uma dependência nova precisa de motivo e é avaliada por tamanho, manutenção, licença e segurança.
 - Uma dependência só é declarada quando passa a ser usada.
 - Configurações de lint e build comuns ficam centralizadas.
-- Dependências distribuídas com o produto respeitam as atribuições de licença exigidas.
+- Dependências distribuídas com o produto respeitam as atribuições de licença exigidas, registradas no aviso de
+  terceiros (ver [Versionamento](#versionamento)).
 
 ## Segurança
 
@@ -104,4 +111,13 @@ Nunca se contorna o hook com `--no-verify`; uma falha é corrigida ou relatada. 
 ## Versionamento
 
 - Versionamento semântico.
-- O histórico de mudanças segue o formato Keep a Changelog.
+- O histórico de mudanças (`CHANGELOG.md`) segue o formato Keep a Changelog, com uma ou duas linhas por mudança
+  visível a quem usa ou integra e a especificação citada (`SPEC-xxx`) quando houver. Não copia textos de interface,
+  detalhes de implementação nem listas de commits: o detalhe fica na especificação.
+- O aviso de terceiros fica em `THIRD_PARTY_NOTICES.md`, na raiz, e é atualizado no commit de versão:
+  - escopo: dependências distribuídas com o produto ou executadas em produção, diretas e transitivas; ferramentas
+    de desenvolvimento, teste e build ficam de fora;
+  - conteúdo mínimo: resumo por licença, tabela componente / versão / licença, e o comando e a data da geração;
+  - gerado pelo comando "Aviso de terceiros" do [perfil do projeto](project-profile.md#comandos), nunca à mão;
+  - licença desconhecida, copyleft forte ou que exige reproduzir texto ou arquivo NOTICE (por exemplo, Apache-2.0
+    com NOTICE, MPL-2.0) vai para decisão do mantenedor antes da liberação da versão.

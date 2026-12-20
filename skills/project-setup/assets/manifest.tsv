@@ -34,6 +34,7 @@ base	managed	docs/templates/README.md
 base	managed	docs/templates/adr.md
 base	managed	docs/templates/research.md
 base	managed	docs/templates/spec.md
+base	managed	docs/templates/validation.md
 base	managed	scripts/check-docs.sh
 base	managed	scripts/sync-agent-adapters.sh
 base	managed	scripts/verify.conf.example
@@ -43,7 +44,6 @@ plans	managed	.agents/skills/planning/SKILL.md
 ui	hybrid	docs/governance/ui-standards.md
 ui	managed	.agents/skills/ui-design/SKILL.md
 safety	hybrid	docs/governance/safety.md
-safety	managed	docs/templates/validation.md
 safety	managed	.agents/skills/investigation/SKILL.md
 orchestration	managed	.agents/adapters/generic.md
 orchestration	hybrid	.agents/adapters/orca.md

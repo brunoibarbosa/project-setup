@@ -68,8 +68,10 @@ Valem para qualquer agente que trabalha neste repositório, sem exceção:
 - Em qualquer tarefa que envolva uma operação irreversível, a [política de segurança](../docs/governance/safety.md) é
   lida sempre por inteiro, e nenhuma operação irreversível acontece fora do gate.
 <!-- kit:endif -->
-- Nunca alterar a branch principal definida no [perfil do projeto](../docs/governance/project-profile.md).
-- Nunca aprovar o próprio trabalho nem mudar um artefato para um estado de aprovação.
+- Nunca alterar a branch principal definida no [perfil do projeto](../docs/governance/project-profile.md), salvo por
+  delegação explícita do mantenedor na publicação de uma versão ([versões](../docs/governance/process.md#versões)).
+- Nunca aprovar o próprio trabalho nem mudar um artefato para um estado de aprovação (`Approved`, `Accepted`,
+  `Implemented`): propor a mudança, com as evidências, e deixar a aplicação ao mantenedor.
 - Nunca inventar requisitos, decisões ou fatos para preencher uma lacuna: escalar.
 <!-- kit:if orchestration -->
 - Agir somente dentro das permissões do próprio contrato. Uma exceção é decidida pelo mantenedor.

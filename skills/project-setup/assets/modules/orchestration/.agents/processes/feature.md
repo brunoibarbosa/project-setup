@@ -38,14 +38,10 @@ Pedido do mantenedor, problema observado ou resultado de validação que exige c
 <!-- kit:else -->
 | 8 | Revisar cada entrega | reviewer | `review` | Relatório de revisão |
 <!-- kit:endif -->
-<!-- kit:if safety -->
-| 9 | Validar e encerrar | engineer, reviewer e mantenedor | `testing` | Critérios verificados (`VAL` se ambiente real); `SPEC` em `Implemented` |
-<!-- kit:else -->
-| 9 | Validar e encerrar | engineer, reviewer e mantenedor | `testing` | Critérios verificados; `SPEC` em `Implemented` |
-<!-- kit:endif -->
+| 9 | Validar e propor o encerramento; o mantenedor aprova | engineer (ou orchestrator), reviewer, mantenedor | `testing` | Tabela critério -> evidência (teste ou `VAL`); `SPEC` em `Implemented`, aplicado pelo mantenedor |
 
 Quando o trabalho é dividido entre vários agentes, as etapas 7 e 8 seguem o workflow
-[`orchestration`](orchestration.md).
+[`orchestration`](orchestration.md), e a etapa 9 corresponde à etapa 7 dele: o orquestrador propõe `Implemented`.
 
 ## Pontos de decisão
 
@@ -60,12 +56,14 @@ Quando o trabalho é dividido entre vários agentes, as etapas 7 e 8 seguem o wo
 - Etapa 9: ao integrar todas as entregas, remover o `PLAN` temporário de `docs/plans/`.
 <!-- kit:endif -->
 <!-- kit:if safety -->
-- Etapa 9: a validação exige ambiente real? Se sim, passar pelo gate de operação irreversível antes e registrar `VAL`.
+- Etapa 9: a validação exige ambiente real? Se sim, passar pelo gate de operação irreversível antes e registrar `VAL`
+  com `type: real-environment`.
 <!-- kit:endif -->
 
 ## Conclusão
 
-Todos os critérios de aceite verificados, revisão aprovada e `SPEC` em `Implemented`.
+Todos os critérios de aceite verificados, com evidência no repositório (teste ou `VAL`), revisão aprovada e `SPEC` em
+`Implemented`, aplicado pelo mantenedor.
 
 ## Retornos
 

@@ -16,12 +16,8 @@ Pode escrever em:
 <!-- kit:if plans_repo -->
 - `docs/plans/` (planos temporários de execução);
 <!-- kit:endif -->
-<!-- kit:if safety -->
-- `docs/quality/` (estratégia de testes e relatórios de validação);
-<!-- kit:else -->
-- `docs/quality/test-strategy.md`;
-<!-- kit:endif -->
-- `CHANGELOG.md` e o aviso de terceiros do projeto, quando houver;
+- `docs/quality/` (estratégia de testes e relatórios de verificação);
+- `CHANGELOG.md` e `THIRD_PARTY_NOTICES.md`;
 - seções técnicas de documentos afetados pela implementação, quando precisam refletir o código.
 
 ## Proibições
