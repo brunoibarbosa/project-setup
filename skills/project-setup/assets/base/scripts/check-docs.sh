@@ -35,6 +35,7 @@ cd "$root"
 SPEC_MAX_LINES=800
 if [ -f scripts/check-docs.conf ]; then
     . ./scripts/check-docs.conf
+    SPEC_MAX_LINES=$(printf '%s' "$SPEC_MAX_LINES" | tr -d '\r')
 fi
 case "$SPEC_MAX_LINES" in
     ''|*[!0-9]*)
@@ -108,14 +109,17 @@ strip_md_noise() {
             if (line ~ ("^[[:space:]]*" fence "[[:space:]]*$")) {
                 fence = ""
             }
+            print ""
             next
         }
         if (line ~ /^[[:space:]]*```/) {
             fence = "```"
+            print ""
             next
         }
         if (line ~ /^[[:space:]]*~~~/) {
             fence = "~~~"
+            print ""
             next
         }
 
@@ -638,11 +642,14 @@ while IFS="$tab" read -r spec_id spec_st spec_file; do
     [ -n "$spec_id" ] || continue
     case "$spec_st" in
         Approved|Implemented)
-            pending=$(strip_md_noise "$spec_file" 0 | grep -inE '^#{1,6}[[:space:]].*(em aberto|pendente|a decidir|open question)' | head -n 3 || true)
+            pending=$(strip_md_noise "$spec_file" 0 | grep -inE '^#{1,6}[[:space:]].*(em aberto|a decidir|open question|(decis(ões|oes)|perguntas?|quest(ões|oes)|d(ú|u)vidas?|pontos?|itens?)[[:space:]]+pendentes?|pend(ê|e)ncias)' | head -n 3 || true)
             if [ -n "$pending" ]; then
                 warn "spec pending section: $spec_file is $spec_st but still has: $(printf '%s' "$pending" | tr '\n' ';')"
             fi
             ;;
+    esac
+    case "$spec_st" in
+        Deprecated|Superseded) continue ;;
     esac
     if [ "$SPEC_MAX_LINES" -gt 0 ]; then
         spec_lines=$(wc -l < "$spec_file" | tr -d ' ')

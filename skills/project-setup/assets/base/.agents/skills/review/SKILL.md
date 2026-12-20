@@ -50,7 +50,7 @@ problemas localizados e acionáveis.
 <!-- kit:endif -->
 6. Conferir se a documentação afetada foi atualizada, pela tabela de documentos vivos da Definition of Done
    (`docs/governance/process.md`, seção Documentos vivos): componente ou contrato novo sem `overview.md`, mudança de
-   escopo sem `vision.md`/`roadmap.md` e camada de teste nova sem `test-strategy.md` são apontamentos. Rodar `sh scripts/check-docs.sh` e `sh scripts/sync-agent-adapters.sh --check`). Examinar responsabilidades duplicadas, ordem de eventos, concorrência, falhas parciais e recuperação de estado quando pertinente.
+   escopo sem `vision.md`/`roadmap.md` e camada de teste nova sem `test-strategy.md` são apontamentos. Rodar `sh scripts/check-docs.sh` e `sh scripts/sync-agent-adapters.sh --check`. Examinar responsabilidades duplicadas, ordem de eventos, concorrência, falhas parciais e recuperação de estado quando pertinente.
 7. Quando a diferença altera uma especificação: o corpo descreve o comportamento vigente, sem marcadores de onda,
    lote, versão ou data; o Histórico tem uma linha por mudança; não há tabela de decisões com alternativas e cada
    decisão estrutural tem ADR; fora de `Draft`, não há seção de perguntas em aberto; uma especificação `Approved` ou

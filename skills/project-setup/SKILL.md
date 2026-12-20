@@ -126,8 +126,10 @@ sh <diretorio-da-skill>/scripts/scaffold.sh --upgrade <destino> [--mode ...] [--
 
 3. Trate conflitos relatados (`hybrid` alterados dos dois lados ou arquivos obsoletos modificados localmente) em conjunto com o usuário, sem usar `--force` cegamente. Após concluir o merge manual de `hybrid` (ou decidir manter um arquivo obsoleto modificado como arquivo próprio do projeto), rode `--upgrade ... --accept-conflicts` para atualizar os hashes e encerrar o rastreamento desses obsoletos no `.agents/kit-manifest`.
 4. Conflito em arquivo `managed` de `.agents/` costuma vir de lição de retrospectiva aplicada no projeto. Mostre ao
-   usuário a diferença local e a nova versão do kit; use `--accept-conflicts` só se a lição ainda valer e não estiver
-   coberta pela versão nova, e sugira levá-la ao repositório do kit.
+   usuário a diferença local e a nova versão do kit. Se a versão nova já cobre a lição, atualize com
+   `--upgrade --force-managed` (ou desfaça a edição local) antes de qualquer `--accept-conflicts`, que mantém a cópia
+   local; use `--accept-conflicts` só se a lição ainda valer e não estiver coberta, e sugira levá-la ao repositório
+   do kit.
 5. Em upgrades que alteram `--ui` ou `--adapters`, revise `docs/governance/project-profile.md` (seções `## Identidade`, `## Interface` e `## Adaptadores`), pois arquivos `owned` já preenchidos são preservados pelo script.
 6. Em upgrade de 0.2.x para 0.3.x, siga também as notas de migração do `CHANGELOG.md` do kit: acrescentar ao perfil
    (arquivo `owned`, preservado) as linhas de estratégia de merge da release e de comando do aviso de terceiros,

@@ -83,6 +83,7 @@ Definition of Done.
 | Correção ou ajuste dentro de uma especificação existente | [Trilha curta](docs/governance/process.md#trilhas) |
 | Texto, refatoração sem mudança de comportamento ou atualização de dependência | [Trilha mínima](docs/governance/process.md#trilhas) |
 | Decisão estrutural difícil de reverter | [ADR](docs/governance/process.md#gates) (`docs/architecture/adr/`) |
+| Publicação de versão | [Versões](docs/governance/process.md#versões) |
 <!-- kit:if ui -->
 | Qualquer mudança visual | [Gate visual](docs/governance/process.md#gates) |
 <!-- kit:endif -->

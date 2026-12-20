@@ -43,7 +43,7 @@ assert_no_file() {
 }
 
 echo "=== 0. Version consistency ==="
-changelog_top=$(grep -m 1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' "$root/CHANGELOG.md" | tr -d '#[] ')
+changelog_top=$(awk '/^## \[[0-9]+\.[0-9]+\.[0-9]+\]/ { sub(/^## \[/, ""); sub(/\].*$/, ""); print; exit }' "$root/CHANGELOG.md")
 if [ "$changelog_top" = "$kit_version" ] && ! grep -qE 'versão empacotada com a skill \(' "$root/README.md"; then
     pass "VERSION ($kit_version) matches the top of CHANGELOG.md and README.md has no hardcoded version"
 else
@@ -500,12 +500,15 @@ related: []
 # ADR-004 — Fora do lugar
 EOF
 printf '\n## Decisões em aberto para a revisão\n\n- Qual formato?\n' >> "$warn_dir/docs/specs/SPEC-001-data-validation.md"
-printf 'SPEC_MAX_LINES=5\n' > "$warn_dir/scripts/check-docs.conf"
+printf '\n```text\nbloco\n```\n\n### Cenário 9 — Envio com pagamento pendente\n' >> "$warn_dir/docs/specs/SPEC-001-data-validation.md"
+printf 'SPEC_MAX_LINES=5\r\n' > "$warn_dir/scripts/check-docs.conf"
 warn_err="$tmp_root/checkdocs_warn.err"
 if ( cd "$warn_dir" && sh scripts/check-docs.sh >/dev/null 2>"$warn_err" ) \
     && grep -q 'warning: artifact folder: docs/adr/ADR-004-misplaced.md' "$warn_err" \
     && grep -q 'warning: spec pending section: docs/specs/SPEC-001-data-validation.md' "$warn_err" \
-    && grep -q 'warning: spec size: docs/specs/SPEC-001-data-validation.md' "$warn_err"; then
+    && grep -q 'warning: spec size: docs/specs/SPEC-001-data-validation.md' "$warn_err" \
+    && ! grep -q 'pagamento pendente' "$warn_err" \
+    && grep -q "$(grep -n 'Decisões em aberto' "$warn_dir/docs/specs/SPEC-001-data-validation.md" | cut -d: -f1):## Decisões em aberto" "$warn_err"; then
     pass "check-docs warns (without failing) on misplaced artifact, pending section and SPEC size"
 else
     fail "check-docs warnings missing or failing: $(cat "$warn_err")"
@@ -692,8 +695,23 @@ for v02_safety in --safety --no-safety; do
         v02_ok=0
     fi
 done
+v02_cust="$tmp_root/v02_custom"
+sh "$v02_skill/skills/project-setup/scripts/scaffold.sh" --new "$v02_cust" --mode orchestrated --no-safety --plans external --no-hook >/dev/null 2>&1 || v02_ok=0
+printf '\nCamada local de integração\n' >> "$v02_cust/docs/quality/test-strategy.md"
+printf '\nNota local do perfil\n' >> "$v02_cust/docs/governance/project-profile.md"
+v02_err="$tmp_root/v02_custom.err"
+sh "$scaffold" --upgrade "$v02_cust" --no-hook >/dev/null 2>"$v02_err" || true
+if ! grep -q 'conflito: docs/quality/test-strategy\.md' "$v02_err" \
+    || ! grep -q 'Camada local de integração' "$v02_cust/docs/quality/test-strategy.md" \
+    || ! grep -q 'Nota local do perfil' "$v02_cust/docs/governance/project-profile.md" \
+    || sh "$scaffold" --diff "$v02_cust" --strict >/dev/null 2>&1 \
+    || ! sh "$scaffold" --upgrade "$v02_cust" --accept-conflicts --no-hook >/dev/null 2>&1 \
+    || ! sh "$scaffold" --diff "$v02_cust" --strict >/dev/null 2>&1; then
+    echo "  upgrade from v0.2.0 with customized hybrid/owned failed" >&2
+    v02_ok=0
+fi
 if [ "$v02_ok" -eq 1 ]; then
-    pass "upgrade from v0.2.0 (safety and no-safety) is clean and tracks the base VAL template"
+    pass "upgrade from v0.2.0 (safety, no-safety and customized hybrid/owned) tracks the base VAL template and conflicts"
 else
     fail "upgrade from v0.2.0 failed"
 fi

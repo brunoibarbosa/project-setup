@@ -44,7 +44,7 @@ Todas as mudanças relevantes da skill `project-setup` são registradas aqui. O 
 2. Arquivos `hybrid` customizados que a 0.3.0 altera geram conflito para merge manual seguido de
    `--upgrade --accept-conflicts`: tipicamente `docs/quality/test-strategy.md`, `docs/README.md`,
    `docs/governance/process.md`, `docs/governance/artifacts.md`, `docs/governance/coding-standards.md`, `AGENTS.md`,
-   `CONTRIBUTING.md` e `.github/pull_request_template.md`. `scripts/verify.sh` customizado com a mesma correção do
+   `.agents/README.md`, `CONTRIBUTING.md` e `.github/pull_request_template.md`. `scripts/verify.sh` customizado com a mesma correção do
    `--staged` fica inalterado.
 3. Projetos sem `--safety` recebem `docs/templates/validation.md`; projetos com `--safety` continuam com ele.
 4. `docs/governance/project-profile.md` é `owned` e fica preservado: acrescente à mão a linha
@@ -60,8 +60,10 @@ Todas as mudanças relevantes da skill `project-setup` são registradas aqui. O 
      só um link num ADR aceito é correção editorial);
    - se a primeira release foi feita com squash, trazer a branch principal de volta para a branch de trabalho por
      merge.
-6. Lições de retrospectiva aplicadas em arquivos `managed` de `.agents/` aparecem como conflito: mantenha com
-   `--accept-conflicts` só as que a versão nova não cobre.
+6. Lições de retrospectiva aplicadas em arquivos `managed` de `.agents/` aparecem como conflito. Se a versão nova já
+   cobre a lição, atualize esses arquivos com `--upgrade --force-managed` (ou desfaça a edição local) antes de
+   encerrar com `--accept-conflicts`, que mantém a cópia local; use `--accept-conflicts` direto só para lições que a
+   versão nova não cobre.
 
 ## [0.2.0] - 2026-12-13
 
