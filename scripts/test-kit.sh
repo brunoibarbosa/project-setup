@@ -793,6 +793,16 @@ fi
 
 ph_noui="$tmp_root/ph_noui"
 sh "$scaffold" --new "$ph_noui" --mode lean --no-safety --no-ui --plans external --no-hook >/dev/null
+if grep -q '{{RELEASE_MERGE}}' "$ph_noui/docs/governance/project-profile.md" \
+    && grep -q '{{NOTICES_CMD}}' "$ph_noui/docs/governance/project-profile.md" \
+    && grep -q '^## Versões$' "$ph_noui/docs/governance/process.md" \
+    && grep -q 'THIRD_PARTY_NOTICES.md' "$ph_noui/docs/governance/coding-standards.md" \
+    && grep -q 'RELEASE_MERGE' "$root/skills/project-setup/SKILL.md" \
+    && grep -q 'NOTICES_CMD' "$root/skills/project-setup/SKILL.md"; then
+    pass "lean profile carries release rules (merge strategy, notices) and SKILL.md asks for the new fields"
+else
+    fail "release rules or new profile fields missing in lean profile or SKILL.md"
+fi
 if ! grep -q '^## Interface$' "$ph_noui/docs/templates/spec.md"; then
     pass "SPEC template omits ## Interface when --no-ui"
 else

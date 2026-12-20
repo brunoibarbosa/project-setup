@@ -145,7 +145,7 @@ Histórico do artefato.
 
 ## Branches e commits
 
-Os nomes exatos ficam no [perfil do projeto](project-profile.md#branches):
+Os nomes exatos e a estratégia de merge da release ficam no [perfil do projeto](project-profile.md#branches):
 
 | Papel | Uso |
 |---|---|
@@ -164,3 +164,27 @@ Refs: <IDs relacionados, quando houver>
 ```
 
 Tipos usados: `feat`, `fix`, `docs`, `refactor`, `test`, `perf`, `build`, `chore`.
+
+## Versões
+
+Uma versão sai da branch de trabalho. O detalhe do histórico de mudanças e do aviso de terceiros está em
+[coding-standards.md](coding-standards.md#versionamento).
+
+- **Pré-condições:** Definition of Done geral, especificações da versão em `Implemented`
+  (`sh scripts/check-docs.sh --release`), histórico de mudanças e `THIRD_PARTY_NOTICES.md` atualizados no commit de
+  versão, revisão por outro contribuidor e liberação do mantenedor (gate Versão).
+- **Estratégia de merge:** definida no [perfil do projeto](project-profile.md#branches).
+  - `merge` (padrão): a branch de trabalho entra na principal sem squash (merge commit ou fast-forward), e as duas
+    mantêm o histórico ligado.
+  - `squash`: logo depois da tag, a principal volta para a branch de trabalho por merge, antes de qualquer outro
+    commit nela; sem isso, as duas branches perdem a base comum.
+- **Primeira versão:** se a branch principal não existe, ela nasce da branch de trabalho no commit de versão. Se já
+  existe com outro histórico (por exemplo, só um commit inicial), o primeiro merge usa
+  `--allow-unrelated-histories`, com confirmação do mantenedor; a principal nunca é reescrita.
+- **Pull request de release:** é a única exceção à regra de pull request para a branch de trabalho; vai da branch de
+  trabalho para a principal.
+- **Tag:** `vX.Y.Z`, criada no commit que a principal recebeu.
+- **Quem executa:** liberar a versão, integrar na principal, criar a tag e publicar cabem ao mantenedor. A liberação
+  nunca é delegada. Integrar, criar a tag e publicar podem ser delegados a um agente por registro explícito do
+  mantenedor (no pull request de release ou na ferramenta de orquestração), com os comandos exatos; o agente executa
+  só esses comandos e relata o resultado (commit integrado, tag e publicação).

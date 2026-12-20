@@ -18,5 +18,5 @@ Descreva o objetivo deste Pull Request, os módulos alterados e as referências 
 <!-- kit:endif -->
 - [ ] A documentação afetada em `docs/` foi atualizada no mesmo trabalho.
 - [ ] Nenhum segredo, dado pessoal ou arquivo local/temporário foi incluído.
-- [ ] O Pull Request tem como destino a branch de trabalho (nunca a principal).
+- [ ] O Pull Request tem como destino a branch de trabalho (a principal só no pull request de release).
 - [ ] Entrega pronta para revisão por contribuidor diferente do autor.

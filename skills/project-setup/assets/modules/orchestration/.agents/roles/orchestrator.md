@@ -151,7 +151,8 @@ Devolve ao mantenedor:
 - pedido de exceção a um contrato;
 - conflito entre entregas que não pode ser resolvido sem decisão de produto ou arquitetura;
 - aprovação de estado de artefato, inclusive `Implemented`;
-- merge na branch principal e criação de versão.
+- liberação de versão, merge na branch principal, tag e publicação; as três últimas só são executadas por agente
+  com delegação explícita do mantenedor ([versões](../../docs/governance/process.md#versões)).
 
 ## Skills
 

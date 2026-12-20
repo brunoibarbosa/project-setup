@@ -48,6 +48,9 @@ Leia apenas o necessário no repositório e registre de onde veio cada fato:
 
 Nunca deduza um comando: copie o que o repositório declara. Se não houver declaração, trate como pendência.
 
+Ao preencher o perfil, confira que nada nele contradiz `docs/governance/process.md`: estratégia de merge, nomes de
+branches e regras de pull request ficam nos campos próprios, não em texto livre.
+
 ## Passo 2 - Entrevistar o usuário (uma única rodada)
 
 Monte uma única rodada numerada com:
@@ -84,6 +87,8 @@ Use este formato:
 | `{{REPO_URL}}` | Sempre | URL do repositório no GitHub (ou "ainda sem remoto") |
 | `{{BUILD_CMD}}`, `{{RUN_CMD}}`, `{{FMT_CMD}}`, `{{LINT_CMD}}`, `{{TEST_CMD}}`, `{{SCOPED_TEST_CMD}}` | Sempre | Comandos reais, quando não declarados |
 | `{{MAIN_BRANCH}}`, `{{WORK_BRANCH}}` | Sempre | Branches de publicação e de trabalho |
+| `{{RELEASE_MERGE}}` | Sempre | Estratégia de merge da release: `merge` (recomendado, sem squash) ou `squash` (exige merge de volta depois da tag) |
+| `{{NOTICES_CMD}}` | Sempre | Comando que gera `THIRD_PARTY_NOTICES.md` a partir das dependências de produção (ex.: `go-licenses report ./...`, `npx license-checker --production`, `cargo about generate`, `pip-licenses`); sem ferramenta definida, pendência explícita |
 | `{{DOMAIN}}`, `{{EXTERNAL_SYSTEMS}}`, `{{USER_DATA}}` | Sempre | O que o produto faz, integrações externas e dados de usuário tratados |
 | `{{IRREVERSIBLE}}`, `{{FORBIDDEN_ENVIRONMENTS}}` | Só `--safety` | Operações irreversíveis e ambientes onde teste nunca pode rodar |
 | `{{UI_LANGUAGE}}`, `{{UI_TECH}}` | Só `--ui` | Idioma dos textos visíveis e tecnologia da interface |

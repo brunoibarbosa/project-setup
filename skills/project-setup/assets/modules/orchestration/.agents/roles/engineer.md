@@ -17,7 +17,7 @@ Pode escrever em:
 - `docs/plans/` (planos temporários de execução);
 <!-- kit:endif -->
 - `docs/quality/` (estratégia de testes e relatórios de verificação);
-- `CHANGELOG.md` e o aviso de terceiros do projeto, quando houver;
+- `CHANGELOG.md` e `THIRD_PARTY_NOTICES.md`;
 - seções técnicas de documentos afetados pela implementação, quando precisam refletir o código.
 
 ## Proibições
