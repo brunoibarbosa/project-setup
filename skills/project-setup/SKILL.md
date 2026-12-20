@@ -28,6 +28,9 @@ Pergunte o diretório de destino, caso não esteja claro. Identifique a operaç�
 
 - Diretório vazio ou ainda inexistente: `--new` (acrescente `--git-init` se o usuário quiser inicializar Git).
 - Repositório existente sem estrutura do kit: `--into`. Antes, inspecione o que já existe e avise o que pode conflitar.
+  Inventarie também documentos de padrões, processo, arquitetura e testes com qualquer nome (por exemplo,
+  `engineering-standards.md`, `CONVENTIONS.md`, `docs/testing.md`): eles serão fundidos nos documentos do kit no
+  Passo 4, para que cada fato tenha uma única fonte.
 - Repositório já configurado (com `.agents/kit-manifest` ou kit legado da v0.1 sem manifesto): atualização ou troca
   de perfil com `--diff` seguido de `--upgrade`.
 
@@ -55,7 +58,9 @@ branches e regras de pull request ficam nos campos próprios, não em texto livr
 
 Monte uma única rodada numerada com:
 1. as opções de perfil do kit que ainda não estejam definidas pelo usuário (ou pelo manifesto atual, em upgrades sem troca de modo);
-2. apenas os placeholders aplicáveis ao perfil escolhido cujas respostas não foram encontradas no repositório.
+2. apenas os placeholders aplicáveis ao perfil escolhido cujas respostas não foram encontradas no repositório;
+3. em `--into`, a proposta de fusão de cada documento de padrões ou processo pré-existente (para onde vai cada parte
+   e o que é descartado por estar desatualizado ou não verificado).
 
 Use este formato:
 
@@ -134,6 +139,16 @@ perfil sem duplicar fatos). Mantenha o texto em português e os identificadores 
 - `.github/ISSUE_TEMPLATE/config.yml`: preencha `{{REPO_URL}}` ou, se o projeto ainda não tiver remoto no GitHub, remova o bloco `contact_links` mantendo `blank_issues_enabled: false`.
 - `.github/dependabot.yml`: descomente e ajuste o ecossistema da stack quando aplicável.
 - `docs/product/vision.md` e `docs/architecture/overview.md`: preencha com o que foi descoberto/confirmado e registre explicitamente o que faltar saber, sem inventar.
+- `docs/quality/test-strategy.md`: preencha a tabela "Camadas deste projeto" com as camadas reais, o comando de cada
+  uma, o ambiente necessário, o tempo esperado e o que roda no CI. Camadas lentas ou de integração que estourariam o
+  job único do CI ganham job próprio em `.github/workflows/ci.yml`, com `timeout-minutes` e limite explícito no
+  comando.
+- `docs/governance/coding-standards.md`: registre na seção "Regras da stack" as regras próprias da stack que o
+  repositório já segue ou que o usuário confirmou.
+- Em `--into`, funda os documentos de padrões e processo pré-existentes aprovados no Passo 2: cada fato verificado vai
+  para o documento do kit correspondente (`coding-standards.md`, `test-strategy.md`, perfil ou `overview.md`), o que
+  não for verificável fica como pendência, e o documento antigo é removido depois da confirmação do usuário, com os
+  links atualizados. Um documento paralelo de padrões não fica no repositório.
 - Crie `scripts/verify.conf` a partir de `scripts/verify.conf.example`, com `FMT_CMD`, `LINT_CMD`, `TEST_CMD`, `SCOPED_TEST_CMD` e `CODE_PATHS` reais (sem valores de exemplo).
 
 Em upgrades de projetos já preenchidos, preserve as seções preenchidas e substitua apenas novos placeholders surgidos em arquivos atualizados.

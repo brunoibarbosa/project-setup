@@ -42,7 +42,8 @@ escopo da tarefa.
    compilar (caminho de toolchain, variável de ambiente, credencial de leitura), copiá-la antes de compilar sem
    incluí-la no commit. Executar build, testes e verificações com `sh scripts/verify.sh` (ou
    `sh scripts/verify.sh -- <argumentos>` em tarefa isolada) e `sh scripts/check-docs.sh`.
-6. Atualizar a documentação afetada no mesmo trabalho.
+6. Atualizar a documentação afetada no mesmo trabalho, conferindo a tabela de documentos vivos da Definition of Done
+   (`docs/governance/process.md`, seção Documentos vivos).
 7. Rever a própria diferença: nada fora do escopo, nada de código morto, nada de segredo ou dado pessoal.
 <!-- kit:if orchestration -->
 8. Entregar com o relatório de entrega, listando desvios e escalados.

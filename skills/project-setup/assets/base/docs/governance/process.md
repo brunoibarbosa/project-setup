@@ -128,11 +128,25 @@ Uma entrega está concluída quando:
 - o comportamento atende aos critérios de aceite da especificação (quando aplicável);
 - o código compila e `sh scripts/verify.sh` passa (formatação, lint e testes);
 - `sh scripts/check-docs.sh` e `sh scripts/sync-agent-adapters.sh --check` passam;
-- a documentação afetada foi atualizada no mesmo trabalho;
+- a documentação afetada foi atualizada no mesmo trabalho, conforme a tabela de [documentos vivos](#documentos-vivos);
 <!-- kit:if safety -->
 - nenhuma operação irreversível aconteceu sem o gate correspondente;
 <!-- kit:endif -->
 - o trabalho foi revisado por um contribuidor diferente do autor.
+
+### Documentos vivos
+
+Cada tipo de mudança arrasta os documentos abaixo, no mesmo trabalho:
+
+| Mudança | Documento a atualizar |
+|---|---|
+| Componente, adaptador, contrato entre partes ou tecnologia novo, removido ou trocado | `docs/architecture/overview.md` |
+| Escopo do produto (o que entra ou sai de uma versão) ou objetivo novo | `docs/product/vision.md` e `docs/product/roadmap.md` |
+| Requisito ou regra de negócio novo ou alterado | `docs/product/requirements.md` ou `docs/product/rules.md` |
+| Camada, ambiente ou comando de teste novo, ou mudança relevante no tempo da suíte | `docs/quality/test-strategy.md` e o perfil do projeto |
+| Comando de build, execução, formatação, lint ou teste novo ou alterado | Perfil do projeto (Comandos) e `scripts/verify.conf` |
+| Regra de código própria da stack | `docs/governance/coding-standards.md` (Regras da stack) |
+| Mudança visível a quem usa ou integra | `CHANGELOG.md`, na seção da próxima versão |
 
 ## Aprovação
 

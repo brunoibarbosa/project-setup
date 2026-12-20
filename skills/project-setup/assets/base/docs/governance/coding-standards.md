@@ -55,6 +55,12 @@ comandos e ferramentas estão no [perfil do projeto](project-profile.md).
 - Toda implementação de uma mesma interface passa pela mesma bateria de testes de contrato.
 - Dados de referência gravados nunca são regenerados automaticamente a partir do código que verificam.
 
+## Regras da stack
+
+<!-- Regras próprias da linguagem, do framework e das ferramentas deste projeto (por exemplo, organização de pacotes,
+convenções do framework, padrões de concorrência). Ficam aqui, e não em outro documento de padrões; só entra o que
+está verificado no repositório ou foi confirmado pelo mantenedor. -->
+
 ## Formatação e lint
 
 - O formatter do projeto é obrigatório; a configuração fica versionada.

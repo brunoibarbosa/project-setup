@@ -1,7 +1,9 @@
 # Visão da arquitetura
 
 <!-- Documento vivo, sem cabeçalho YAML. Preenchido na configuração inicial pela skill project-setup e atualizado
-quando uma decisão aceita mudar a estrutura. As decisões ficam nos ADRs em adr/. -->
+no mesmo trabalho sempre que um componente, adaptador, contrato ou tecnologia entra, sai ou muda, ou que uma decisão
+aceita muda a estrutura ou o escopo (tabela de documentos vivos em docs/governance/process.md). As decisões ficam
+nos ADRs em adr/. -->
 
 ## Contexto
 

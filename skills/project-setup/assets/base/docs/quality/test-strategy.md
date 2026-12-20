@@ -25,6 +25,16 @@ ou serviços externos em produção. Comandos e stack estão no [perfil do proje
 | Validação em ambiente real | Critérios de aceite no ambiente real | `VAL` com `type: real-environment`, pelo gate de operação irreversível |
 <!-- kit:endif -->
 
+## Camadas deste projeto
+
+<!-- Preenchida na configuração e mantida a cada camada nova: uma linha por camada real, com o comando exato, o
+ambiente necessário (containers, simuladores, serviços locais), o tempo esperado e se roda no CI e em qual job.
+Camadas lentas ou de integração que estouram o tempo do job ficam em job separado, com limite explícito. -->
+
+| Camada | Comando | Ambiente | Tempo esperado | CI |
+|---|---|---|---|---|
+| | | | | |
+
 ## Dados de referência e fixtures
 
 - Respostas de serviço, payloads, arquivos exportados e estados observados podem ser guardados como fixtures junto aos testes.

@@ -803,6 +803,14 @@ if grep -q '{{RELEASE_MERGE}}' "$ph_noui/docs/governance/project-profile.md" \
 else
     fail "release rules or new profile fields missing in lean profile or SKILL.md"
 fi
+if grep -q '^### Documentos vivos$' "$ph_noui/docs/governance/process.md" \
+    && grep -q '^## Regras da stack$' "$ph_noui/docs/governance/coding-standards.md" \
+    && grep -q '^## Camadas deste projeto$' "$ph_noui/docs/quality/test-strategy.md" \
+    && grep -q 'Camadas deste projeto' "$root/skills/project-setup/SKILL.md"; then
+    pass "living-documents table, stack rules and project test layers present; SKILL.md fills them"
+else
+    fail "living-documents table, stack rules or project test layers missing"
+fi
 if ! grep -q '^## Interface$' "$ph_noui/docs/templates/spec.md"; then
     pass "SPEC template omits ## Interface when --no-ui"
 else
