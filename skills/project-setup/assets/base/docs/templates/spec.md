@@ -44,19 +44,12 @@ formatos de entrada/saída e sequência de operações. -->
 
 ## Critérios de aceite
 
-<!-- kit:if safety -->
-<!-- Cada critério é verificável por teste ou por validação registrada. Testes de aceite citam "SPEC-000 AC-n". -->
+<!-- Cada critério é verificável por teste automatizado ou, quando não automatizável, por relatório de verificação
+(`VAL`). Testes de aceite citam "SPEC-000 AC-n"; a coluna Verificação indica o teste ou o `VAL` previsto. -->
 
 | ID | Critério | Verificação |
 |---|---|---|
-| AC-1 | | teste / validação |
-<!-- kit:else -->
-<!-- Cada critério é verificável por teste automatizado ou conferência registrada. Testes de aceite citam "SPEC-000 AC-n". -->
-
-| ID | Critério | Verificação |
-|---|---|---|
-| AC-1 | | teste |
-<!-- kit:endif -->
+| AC-1 | | teste / VAL |
 
 ## Casos-limite
 

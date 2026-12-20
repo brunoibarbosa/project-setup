@@ -37,17 +37,18 @@ Uma especificação aprovada com tarefas independentes o bastante para execuçã
 | 4 | Conferir a diferença contra as permissões do papel e a evidência de verificação do relatório | orchestrator | Entrega aceita ou devolvida |
 | 5 | Revisar com outro agente | reviewer | Relatório de revisão |
 | 6 | Integrar, executar `sh scripts/verify.sh` quando houver mudança de código e fazer o commit | orchestrator | Commit na branch de trabalho |
+| 7 | Ao integrar a última tarefa de uma especificação, montar a tabela critério -> evidência (teste ou `VAL`) e propor `Implemented`, ou registrar os critérios que faltam; o mantenedor aprova alterando o estado | orchestrator, mantenedor | Proposta de `Implemented` ou lista de critérios pendentes |
 <!-- kit:if plans_archive -->
-| 7 | Encerrar as tarefas: remover as áreas de trabalho e mover o plano para `docs/plans/completed/` (`Done`) quando concluído | orchestrator | Plano concluído |
+| 8 | Encerrar as tarefas: remover as áreas de trabalho e mover o plano para `docs/plans/completed/` (`Done`) quando concluído | orchestrator | Plano concluído |
 <!-- kit:endif -->
 <!-- kit:if plans_ephemeral -->
-| 7 | Encerrar as tarefas: remover as áreas de trabalho e remover o plano temporário ao concluir a integração | orchestrator | Áreas limpas |
+| 8 | Encerrar as tarefas: remover as áreas de trabalho e remover o plano temporário ao concluir a integração | orchestrator | Áreas limpas |
 <!-- kit:endif -->
 <!-- kit:if plans_external -->
-| 7 | Encerrar as tarefas e remover as áreas de trabalho | orchestrator | Áreas limpas |
+| 8 | Encerrar as tarefas e remover as áreas de trabalho | orchestrator | Áreas limpas |
 <!-- kit:endif -->
-| 8 | Retrospectiva com a skill `retrospective`, revisada por agente de outro fornecedor | orchestrator, reviewer | Relatório de retrospectiva |
-| 9 | Quando houver propostas aprovadas pelo mantenedor, aplicá-las pelo caminho de cada destino | orchestrator, mantenedor | Commit com as lições aprovadas |
+| 9 | Retrospectiva com a skill `retrospective`, revisada por agente de outro fornecedor | orchestrator, reviewer | Relatório de retrospectiva |
+| 10 | Quando houver propostas aprovadas pelo mantenedor, aplicá-las pelo caminho de cada destino | orchestrator, mantenedor | Commit com as lições aprovadas |
 
 As etapas 3 a 6 se repetem para cada tarefa e podem acontecer em paralelo entre tarefas independentes.
 
@@ -62,10 +63,13 @@ As etapas 3 a 6 se repetem para cada tarefa e podem acontecer em paralelo entre 
 - Etapas 4 e 5: duas falhas seguidas da mesma tarefa, somando as devoluções das duas etapas: subir um degrau uma
   vez; depois, escalar ao mantenedor.
 - Etapa 6: conflito entre entregas? Resolver se for mecânico; se exigir decisão, escalar.
+- Etapa 7: algum critério sem evidência? Não propor `Implemented`; registrar o que falta e devolver ao mantenedor
+  como trabalho pendente.
 
 ## Conclusão
 
-Todas as tarefas integradas, testes passando e retrospectiva entregue ao mantenedor. As propostas aprovadas podem ser
+Todas as tarefas integradas, testes passando, `Implemented` proposto (ou critérios pendentes registrados) para cada
+especificação concluída e retrospectiva entregue ao mantenedor. As propostas aprovadas podem ser
 aplicadas depois do encerramento das tarefas.
 
 ## Retornos

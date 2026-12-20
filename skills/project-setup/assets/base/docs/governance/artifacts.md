@@ -29,9 +29,7 @@ e como se relacionam. O fluxo de trabalho está em [process.md](process.md).
 <!-- kit:if plans_ephemeral -->
 | Plano de execução | `PLAN` | `docs/plans/` | Plano temporário de execução (`PLAN-001`), removido ao integrar |
 <!-- kit:endif -->
-<!-- kit:if safety -->
-| Relatório de validação | `VAL` | `docs/quality/validations/` | Conferência registrada em ambiente real (`VAL-001`) |
-<!-- kit:endif -->
+| Relatório de verificação | `VAL` | `docs/quality/validations/` | Conferência registrada de critérios de aceite não automatizáveis, manual ou em ambiente real (`VAL-001`) |
 
 Uma pasta de artefatos só é criada quando recebe o seu primeiro arquivo.
 
@@ -41,9 +39,7 @@ Uma pasta de artefatos só é criada quando recebe o seu primeiro arquivo.
 <!-- kit:if plans_repo -->
 - Planos de execução usam `PLAN-001`.
 <!-- kit:endif -->
-<!-- kit:if safety -->
-- Relatórios de validação usam `VAL-001`.
-<!-- kit:endif -->
+- Relatórios de verificação usam `VAL-001`.
 - Requisitos e regras usam `FR-001`, `NFR-001` e `RULE-001` dentro de `docs/product/requirements.md` e `docs/product/rules.md`.
 - O nome do arquivo numerado é `<ID>-<titulo-curto-em-ingles>.md` (ex.: `SPEC-001-user-login.md`), em minúsculas e separado por hífens.
 - O número nunca é reaproveitado, mesmo quando o artefato é descontinuado.
@@ -68,11 +64,8 @@ related: [FR-001, ADR-001]
 |---|---|
 | `id` | Obrigatório; igual ao prefixo do nome do arquivo e único no repositório |
 | `title` | Obrigatório; título em português, sem placeholder |
-<!-- kit:if safety -->
 | `status` | Obrigatório nos tipos com estado (ausente apenas em `VAL`); um dos valores válidos abaixo |
-<!-- kit:else -->
-| `status` | Obrigatório; um dos valores válidos abaixo |
-<!-- kit:endif -->
+| `type` | Apenas em `VAL`: `manual` ou `real-environment` |
 | `created` | Obrigatório; data de criação no formato `AAAA-MM-DD` |
 | `updated` | Obrigatório; data da última mudança no formato `AAAA-MM-DD` |
 | `related` | Identificadores citados em `related:` devem existir no repositório (pode ser `[]`) |
@@ -96,12 +89,16 @@ Os valores são escritos em inglês porque são validados por ferramentas.
 - `Draft`: em escrita
 - `In Review`: completa, aguardando revisão e aprovação
 - `Approved`: aprovada para implementação
-- `Implemented`: todos os critérios de aceite verificados
+- `Implemented`: todos os critérios de aceite verificados (estado de aprovação, ver abaixo)
 - `Deprecated`: comportamento removido do produto
 - `Superseded`: substituída por outra especificação (`superseded_by` obrigatório)
 
 Uma especificação `Approved` ou `Implemented` cujo comportamento precisa mudar volta para `In Review` e é aprovada
 de novo ([Aprovação](process.md#aprovação)).
+
+`Approved` e `Implemented` são estados de aprovação: quem os aplica é o mantenedor. Para `Implemented`, o autor da
+entrega (ou o orquestrador, quando o trabalho foi dividido) propõe a mudança com uma tabela que liga cada critério de
+aceite à sua evidência (nome do teste ou `VAL-xxx`) e lista os critérios que faltam, se houver.
 
 <!-- kit:if plans_repo -->
 ### Planos de execução (`PLAN`)
@@ -121,8 +118,10 @@ Planos não substituem especificações nem ADRs e não devem ser mantidos como 
 - `In Progress`: investigação em andamento
 - `Done`: concluída, com resultados registrados
 
+Relatórios de verificação (`VAL`) não possuem campo `status`: registram uma conferência feita em uma data. O campo
+`type` diz se ela foi `manual` ou em ambiente real (`real-environment`).
 <!-- kit:if safety -->
-Relatórios de validação (`VAL`) não possuem campo `status`: registram uma conferência feita em uma data.
+Uma conferência `real-environment` só acontece depois da liberação do gate de operação irreversível.
 <!-- kit:endif -->
 
 ## Evolução das especificações
@@ -156,8 +155,6 @@ Visão -> FR / NFR / RULE -> ADR -> SPEC -> Commit / Teste
 | Commit -> artefato | Rodapé `Refs: SPEC-xxx` |
 <!-- kit:endif -->
 | Teste -> critério de aceite | Comentário ou nome no teste de aceite: `SPEC-xxx AC-n` |
-<!-- kit:if safety -->
-| Validação -> especificação | Campo `related` do `VAL` |
-<!-- kit:endif -->
+| Verificação -> especificação | Campo `related` do `VAL` e coluna Verificação do critério de aceite |
 
 Código de produção não carrega identificadores de artefatos; a relação fica nos testes e nos commits.

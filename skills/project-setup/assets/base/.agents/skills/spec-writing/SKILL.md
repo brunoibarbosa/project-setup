@@ -35,7 +35,8 @@ precisar adivinhar.
 2. Se surgirem novos requisitos ou regras, registrá-los em `docs/product/requirements.md` ou `docs/product/rules.md`.
 3. Descrever o comportamento do ponto de vista de quem usa ou de quem integra.
 4. Escrever cenários concretos no formato Dado / Quando / Então.
-5. Derivar critérios de aceite numerados (`AC-n`), cada um verificável por teste ou conferência registrada.
+5. Derivar critérios de aceite numerados (`AC-n`), cada um verificável por teste automatizado ou, quando não
+   automatizável, por relatório de verificação (`VAL`).
 6. Listar casos-limite e erros, com o estado em que o sistema e o ambiente ficam em cada erro.
 <!-- kit:if safety -->
 7. Em integrações, descrever o contrato e marcar o que é confirmado e o que é apenas observado.

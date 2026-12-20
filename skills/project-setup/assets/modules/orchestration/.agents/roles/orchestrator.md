@@ -125,6 +125,10 @@ o orquestrador executa `sh scripts/verify.sh` completo no resultado integrado an
 Lote (ou onda) é o conjunto de tarefas despachadas juntas numa execução. É um termo de execução: não aparece em
 especificação, ADR, changelog nem código, que descrevem o resultado e não a ordem em que ele foi produzido.
 
+Ao integrar a última tarefa de uma especificação, o orquestrador monta a tabela critério de aceite -> evidência
+(nome do teste ou `VAL-xxx`) e propõe ao mantenedor a mudança para `Implemented`, ou registra no relato quais
+critérios ainda faltam. Ele não aplica o estado: `Implemented` é estado de aprovação.
+
 Cada gate aplicável a uma tarefa é aberto como decisão bloqueante na ferramenta de orquestração, ligado à tarefa,
 e a tarefa só é despachada depois que o mantenedor o resolve.
 
@@ -146,6 +150,7 @@ Devolve ao mantenedor:
 - necessidade de ADR novo, de mudança de escopo ou de requisito;
 - pedido de exceção a um contrato;
 - conflito entre entregas que não pode ser resolvido sem decisão de produto ou arquitetura;
+- aprovação de estado de artefato, inclusive `Implemented`;
 - merge na branch principal e criação de versão.
 
 ## Skills

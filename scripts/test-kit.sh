@@ -97,13 +97,12 @@ for mode in lean orchestrated; do
 
                 # Check module file presence/absence
                 mod_ok=1
+                assert_file "$d/docs/templates/validation.md" || mod_ok=0
                 if [ "$s_val" -eq 1 ]; then
                     assert_file "$d/docs/governance/safety.md" || mod_ok=0
-                    assert_file "$d/docs/templates/validation.md" || mod_ok=0
                     assert_file "$d/.agents/skills/investigation/SKILL.md" || mod_ok=0
                 else
                     assert_no_file "$d/docs/governance/safety.md" || mod_ok=0
-                    assert_no_file "$d/docs/templates/validation.md" || mod_ok=0
                     assert_no_file "$d/.agents/skills/investigation/SKILL.md" || mod_ok=0
                 fi
 
@@ -384,6 +383,20 @@ related: []
 # FR-002 — Requisito legado
 EOF
 
+mkdir -p "$cd_dir/docs/quality/validations"
+cat > "$cd_dir/docs/quality/validations/VAL-001-manual-check.md" <<'EOF'
+---
+id: VAL-001
+title: Conferência manual da validação
+type: manual
+created: 2026-12-02
+updated: 2026-12-02
+related: [SPEC-001]
+---
+
+# VAL-001 — Conferência manual
+EOF
+
 printf '# Nota\n\n[Voltar](README.md)\n' > "$cd_dir/docs/note with spaces.md"
 
 if ( cd "$cd_dir" && sh scripts/check-docs.sh >/dev/null 2>&1 ); then
@@ -423,7 +436,26 @@ check_neg "unresolved_req_objective" 'printf "| NFR-010 | Objetivo inexistente |
 check_neg "unresolved_vision_metric_objective" 'printf "| O9 | Sem objetivo | 1 |\n" >> docs/product/vision.md'
 check_neg "duplicate_vision_objective" 'awk "{ print } /^## Objetivos/ { o=1 } o && /^[|].*O2/ { print \"| O1 | Duplicado |\"; o=0 }" docs/product/vision.md > docs/product/vision.md.tmp && mv docs/product/vision.md.tmp docs/product/vision.md'
 check_neg "escaped_pipe_unresolved_spec" 'printf "%s\n" "| **NFR-011** | Aceitar X \| Y | < 10ms | O1 | SPEC-999 |" >> docs/product/requirements.md'
+check_neg "val_bad_type" 'sed "s/^type: manual/type: automatic/" docs/quality/validations/VAL-001-manual-check.md > v.tmp && mv v.tmp docs/quality/validations/VAL-001-manual-check.md'
 check_neg "duplicate_bold_prod_id" 'printf "%s\n" "| **FR-003** | Duplicado em negrito | < 10ms | O1 | SPEC-001 |" >> docs/product/requirements.md'
+
+# --release: an Approved SPEC fails unless allowed out of the release; Implemented passes
+if ! ( cd "$cd_dir" && sh scripts/check-docs.sh --release >/dev/null 2>&1 ) \
+    && ( cd "$cd_dir" && CHECK_DOCS_RELEASE_ALLOW="SPEC-001" sh scripts/check-docs.sh --release >/dev/null 2>&1 ); then
+    pass "check-docs --release rejects Approved SPEC and honors CHECK_DOCS_RELEASE_ALLOW"
+else
+    fail "check-docs --release did not reject Approved SPEC or ignored CHECK_DOCS_RELEASE_ALLOW"
+fi
+rel_dir="$tmp_root/checkdocs_release"
+cp -R "$cd_dir" "$rel_dir"
+sed 's/^status: Approved/status: Implemented/' "$rel_dir/docs/specs/SPEC-001-data-validation.md" > "$rel_dir/spec.tmp"
+mv "$rel_dir/spec.tmp" "$rel_dir/docs/specs/SPEC-001-data-validation.md"
+if ( cd "$rel_dir" && sh scripts/check-docs.sh --release >/dev/null 2>&1 ) \
+    && ! ( cd "$rel_dir" && sh scripts/check-docs.sh --bogus >/dev/null 2>&1 ); then
+    pass "check-docs --release accepts Implemented SPEC and rejects unknown options"
+else
+    fail "check-docs --release rejected Implemented SPEC or accepted an unknown option"
+fi
 
 echo "=== 4. --into, --diff, --upgrade, mode switching & legacy adoption ==="
 # 4a. Default profile flags (--new without profile flags)
@@ -573,6 +605,31 @@ if sh "$scaffold" --upgrade "$v01_proj" --force-managed --no-hook >/dev/null 2>&
     pass "legacy v0.1 --force-managed upgraded scripts/check-docs.sh to v0.2 while preserving owned/hybrid conflicts"
 else
     fail "legacy v0.1 --force-managed failed"
+fi
+
+# 4g2. Upgrade from v0.2.0: safety project keeps validation.md tracked; no-safety project receives it
+v02_skill="$tmp_root/v02_skill"
+mkdir -p "$v02_skill"
+git -C "$root" archive v0.2.0 -- skills/project-setup | tar -x -C "$v02_skill"
+v02_ok=1
+for v02_safety in --safety --no-safety; do
+    v02_proj="$tmp_root/v02_proj$v02_safety"
+    sh "$v02_skill/skills/project-setup/scripts/scaffold.sh" --new "$v02_proj" --mode orchestrated "$v02_safety" --plans archive --no-hook >/dev/null 2>&1 || v02_ok=0
+    if ! sh "$scaffold" --upgrade "$v02_proj" --no-hook >/dev/null 2>&1 \
+        || ! assert_file "$v02_proj/docs/templates/validation.md" \
+        || ! grep -q 'docs/templates/validation\.md' "$v02_proj/.agents/kit-manifest" \
+        || ! grep -qx "KIT_VERSION=$kit_version" "$v02_proj/.agents/kit-manifest" \
+        || ! grep -q '^type: manual' "$v02_proj/docs/templates/validation.md" \
+        || ! sh "$scaffold" --diff "$v02_proj" --strict >/dev/null 2>&1 \
+        || ! ( cd "$v02_proj" && sh scripts/check-docs.sh >/dev/null 2>&1 ); then
+        echo "  upgrade from v0.2.0 failed for $v02_safety" >&2
+        v02_ok=0
+    fi
+done
+if [ "$v02_ok" -eq 1 ]; then
+    pass "upgrade from v0.2.0 (safety and no-safety) is clean and tracks the base VAL template"
+else
+    fail "upgrade from v0.2.0 failed"
 fi
 
 # 4h. Validation errors: invalid --adapters, corrupted kit-manifest, and renderer syntax errors

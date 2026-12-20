@@ -20,8 +20,9 @@ ou serviços externos em produção. Comandos e stack estão no [perfil do proje
 <!-- kit:if ui -->
 | Interface | Telas, componentes, estados, acessibilidade e textos | Testes automatizados de UI, snapshots ou conferência visual |
 <!-- kit:endif -->
+| Verificação registrada | Critérios de aceite não automatizáveis | Relatório de verificação (`VAL`, `type: manual`) |
 <!-- kit:if safety -->
-| Validação | Critérios de aceite no ambiente real | Relatório de validação (`VAL`), pelo gate de operação irreversível |
+| Validação em ambiente real | Critérios de aceite no ambiente real | `VAL` com `type: real-environment`, pelo gate de operação irreversível |
 <!-- kit:endif -->
 
 ## Dados de referência e fixtures
@@ -56,11 +57,7 @@ ou serviços externos em produção. Comandos e stack estão no [perfil do proje
 ## Rastreabilidade
 
 - Testes de aceite citam o critério que verificam, no formato `SPEC-xxx AC-n`.
-<!-- kit:if safety -->
-- Uma especificação só passa a `Implemented` quando cada critério de aceite tem um teste ou uma validação (`VAL`) registrada.
-<!-- kit:else -->
-- Uma especificação só passa a `Implemented` quando cada critério de aceite tem verificação automatizada (ou conferência registrada quando não automatizável).
-<!-- kit:endif -->
+- Uma especificação só passa a `Implemented` quando cada critério de aceite tem um teste automatizado ou um relatório de verificação (`VAL`) no repositório. Relatórios de entrega e de revisão não servem de evidência, porque ficam fora do repositório.
 
 ## Execução
 

@@ -6,10 +6,22 @@
 #   - every numbered artifact file (ADR, SPEC, PLAN, RES, VAL, or legacy FR/NFR/RULE) matches PREFIX-NNN-slug.md;
 #   - every numbered artifact has valid YAML frontmatter (id, title, created, updated, status, superseded_by);
 #   - PLAN statuses match their directory (docs/plans/active vs docs/plans/completed);
-#   - all artifact ids are unique and every id referenced in related/superseded_by/Especificações exists.
+#   - all artifact ids are unique and every id referenced in related/superseded_by/Especificações exists;
+#   - VAL reports declare type manual or real-environment, when the field is present.
 #
-#   sh scripts/check-docs.sh
+#   sh scripts/check-docs.sh             checks above
+#   sh scripts/check-docs.sh --release   also fails on SPECs still Approved (approved but not Implemented);
+#                                        SPECs deliberately left out of the release go in
+#                                        CHECK_DOCS_RELEASE_ALLOW="SPEC-012 SPEC-015"
 set -eu
+
+release=0
+if [ "$#" -eq 1 ] && [ "$1" = "--release" ]; then
+    release=1
+elif [ "$#" -ne 0 ]; then
+    echo "usage: sh scripts/check-docs.sh [--release]" >&2
+    exit 2
+fi
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
@@ -21,6 +33,8 @@ md_list="$tmp_dir/md_files.txt"
 doc_list="$tmp_dir/doc_files.txt"
 known_ids="$tmp_dir/known_ids.txt"
 known_objectives="$tmp_dir/known_objectives.txt"
+spec_status_file="$tmp_dir/spec_status.tsv"
+: > "$spec_status_file"
 refs_file="$tmp_dir/refs.txt"
 obj_refs_file="$tmp_dir/obj_refs.txt"
 : > "$known_ids"
@@ -415,7 +429,7 @@ while IFS= read -r f; do
     fm_refs="$tmp_dir/fm_refs.txt"
     : > "$fm_refs"
 
-    awk -v file="$f" -v exp_id="$id" -v prefix="$prefix" -v ref_out="$fm_refs" '
+    awk -v file="$f" -v exp_id="$id" -v prefix="$prefix" -v ref_out="$fm_refs" -v spec_out="$spec_status_file" '
     function trim(s) {
         gsub(/^[[:space:]]+|[[:space:]]+$/, "", s)
         return s
@@ -519,9 +533,17 @@ while IFS= read -r f; do
             }
         }
         st_val = unquote(vals["status"])
+        if (prefix == "SPEC") {
+            print exp_id "\t" st_val "\t" file >> spec_out
+        }
         if (prefix == "VAL") {
             if (seen["status"] && st_val != "") {
                 printf "frontmatter status: %s (VAL must not define status)\n", file
+                err = 1
+            }
+            type_val = unquote(vals["type"])
+            if (seen["type"] && type_val != "manual" && type_val != "real-environment") {
+                printf "frontmatter type: %s has \"%s\" (expected manual or real-environment)\n", file, type_val
                 err = 1
             }
         } else {
@@ -576,7 +598,35 @@ while IFS="$tab" read -r obj_file obj_ctx obj_id; do
     fi
 done < "$obj_refs_file"
 
+# 5. Release mode: every SPEC in Approved must be Implemented (or explicitly allowed out of the release).
+if [ "$release" -eq 1 ]; then
+    allow=" ${CHECK_DOCS_RELEASE_ALLOW:-} "
+    while IFS="$tab" read -r spec_id spec_st spec_file; do
+        [ -n "$spec_id" ] || continue
+        case "$spec_st" in
+            Approved)
+                case "$allow" in
+                    *" $spec_id "*)
+                        printf 'release: %s is Approved but left out by CHECK_DOCS_RELEASE_ALLOW (%s)\n' "$spec_id" "$spec_file"
+                        ;;
+                    *)
+                        printf 'release: %s is Approved, not Implemented (%s); propose Implemented with evidence or list it in CHECK_DOCS_RELEASE_ALLOW\n' "$spec_id" "$spec_file" >&2
+                        status=1
+                        ;;
+                esac
+                ;;
+            Draft|"In Review")
+                printf 'release: %s is %s, not part of the release (%s)\n' "$spec_id" "$spec_st" "$spec_file"
+                ;;
+        esac
+    done < "$spec_status_file"
+fi
+
 if [ "$status" -eq 0 ]; then
-    echo "docs: links, headers, statuses and references OK"
+    if [ "$release" -eq 1 ]; then
+        echo "docs: links, headers, statuses and references OK; release: specifications OK"
+    else
+        echo "docs: links, headers, statuses and references OK"
+    fi
 fi
 exit "$status"

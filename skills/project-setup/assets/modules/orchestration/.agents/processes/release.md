@@ -11,7 +11,9 @@ O mantenedor decide publicar uma versão.
 ## Pré-requisitos
 
 - A branch de trabalho compila, passa em todos os testes e atende à Definition of Done.
-- Nenhuma especificação incluída na versão está com critério de aceite sem verificação.
+- Toda especificação incluída na versão está `Implemented`, com cada critério de aceite ligado a um teste ou a um
+  `VAL`. `sh scripts/check-docs.sh --release` falha se alguma especificação continua `Approved`; uma especificação
+  `Approved` que fica de fora da versão, por decisão do mantenedor, é listada em `CHECK_DOCS_RELEASE_ALLOW`.
 
 ## Etapas
 
@@ -20,7 +22,7 @@ O mantenedor decide publicar uma versão.
 | 1 | Definir o número da versão, seguindo versionamento semântico | mantenedor | Número da versão |
 | 2 | Atualizar o histórico de mudanças, a versão nos arquivos de build e o aviso de terceiros | engineer | Commit de versão na branch de trabalho |
 | 3 | Conferir licenças das dependências e as atribuições exigidas | engineer | Relatório da conferência |
-| 4 | Revisar a Definition of Done geral, o estado dos artefatos e o commit de versão | reviewer | Relatório de revisão |
+| 4 | Revisar a Definition of Done geral, o estado dos artefatos (`sh scripts/check-docs.sh --release`) e o commit de versão | reviewer | Relatório de revisão |
 | 5 | Liberar a versão (gate) | mantenedor | Aprovação |
 | 6 | Fazer o merge da branch de trabalho na branch principal e criar a tag `vX.Y.Z` | mantenedor | Merge e tag na branch principal |
 | 7 | Publicar o artefato com o aviso de terceiros e as notas de versão | mantenedor | Versão publicada |

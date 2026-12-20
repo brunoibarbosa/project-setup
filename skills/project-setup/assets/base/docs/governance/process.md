@@ -67,10 +67,11 @@ prosseguir, e o tamanho da cerimônia acompanha a trilha escolhida.
 ### 5. Revisão e Validação
 
 - Toda entrega é revisada por um contribuidor diferente do autor (pessoa ou agente de outro fornecedor/modelo quando aplicável).
+- Critério de aceite que não é verificável por teste automatizado é conferido e registrado em um relatório de verificação (`VAL`), no repositório.
 <!-- kit:if safety -->
-- Quando a validação exigir conferência em ambiente real, passar pelo gate de operação irreversível e registrar o relatório `VAL`.
+- Quando a conferência exigir ambiente real, passar pelo gate de operação irreversível e registrar o `VAL` com `type: real-environment`.
 <!-- kit:endif -->
-- Com os critérios verificados e aprovados, a `SPEC` passa a `Implemented`.
+- Com todos os critérios verificados, o autor (ou o orquestrador) propõe `Implemented` com a tabela critério -> evidência (teste ou `VAL`); o mantenedor aprova alterando o estado ([estados das especificações](artifacts.md#especificações-spec)).
 
 ### 6. Evolução
 
@@ -105,7 +106,7 @@ Gates são pontos que exigem liberação explícita do mantenedor, independentem
 | Mudança visual | Qualquer alteração de tela, componente, ícone, cor ou texto da interface | Design aprovado antes do código, registrado na especificação |
 <!-- kit:endif -->
 | Decisão estrutural | Decisão difícil de reverter ou que contraria um ADR | ADR aceito |
-| Versão | Publicação de uma versão | Definition of Done geral e aprovação do mantenedor |
+| Versão | Publicação de uma versão | Definition of Done geral, especificações da versão em `Implemented` (`sh scripts/check-docs.sh --release`) e aprovação do mantenedor |
 
 ## Definition of Ready
 
