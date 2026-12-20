@@ -642,7 +642,7 @@ while IFS="$tab" read -r spec_id spec_st spec_file; do
     [ -n "$spec_id" ] || continue
     case "$spec_st" in
         Approved|Implemented)
-            pending=$(strip_md_noise "$spec_file" 0 | grep -inE '^#{1,6}[[:space:]].*(em aberto|a decidir|open question|(decis(ões|oes)|perguntas?|quest(ões|oes)|d(ú|u)vidas?|pontos?|itens?)[[:space:]]+pendentes?|pend(ê|e)ncias)' | head -n 3 || true)
+            pending=$(strip_md_noise "$spec_file" 0 | grep -inE '^#{1,6}[[:space:]]+(.*[^[:alnum:]_])?(em aberto|a decidir|open question|(decis(ões|oes)|perguntas?|quest(ões|oes)|d(ú|u)vidas?|pontos?|itens?)[[:space:]]+pendentes?|pend(ê|e)ncias)' | head -n 3 || true)
             if [ -n "$pending" ]; then
                 warn "spec pending section: $spec_file is $spec_st but still has: $(printf '%s' "$pending" | tr '\n' ';')"
             fi

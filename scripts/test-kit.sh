@@ -500,7 +500,7 @@ related: []
 # ADR-004 — Fora do lugar
 EOF
 printf '\n## Decisões em aberto para a revisão\n\n- Qual formato?\n' >> "$warn_dir/docs/specs/SPEC-001-data-validation.md"
-printf '\n```text\nbloco\n```\n\n### Cenário 9 — Envio com pagamento pendente\n' >> "$warn_dir/docs/specs/SPEC-001-data-validation.md"
+printf '\n```text\nbloco\n```\n\n### Cenário 9 — Envio com pagamento pendente\n\n### 4.3 Dependências e ciclo de vida\n\n####### Pendências demais\n\n#pendências sem título\n\n## **Pendências** da revisão\n' >> "$warn_dir/docs/specs/SPEC-001-data-validation.md"
 printf 'SPEC_MAX_LINES=5\r\n' > "$warn_dir/scripts/check-docs.conf"
 warn_err="$tmp_root/checkdocs_warn.err"
 if ( cd "$warn_dir" && sh scripts/check-docs.sh >/dev/null 2>"$warn_err" ) \
@@ -508,6 +508,10 @@ if ( cd "$warn_dir" && sh scripts/check-docs.sh >/dev/null 2>"$warn_err" ) \
     && grep -q 'warning: spec pending section: docs/specs/SPEC-001-data-validation.md' "$warn_err" \
     && grep -q 'warning: spec size: docs/specs/SPEC-001-data-validation.md' "$warn_err" \
     && ! grep -q 'pagamento pendente' "$warn_err" \
+    && ! grep -q 'Dependências' "$warn_err" \
+    && grep -q 'Pendências\*\* da revisão' "$warn_err" \
+    && ! grep -q 'Pendências demais' "$warn_err" \
+    && ! grep -q 'pendências sem título' "$warn_err" \
     && grep -q "$(grep -n 'Decisões em aberto' "$warn_dir/docs/specs/SPEC-001-data-validation.md" | cut -d: -f1):## Decisões em aberto" "$warn_err"; then
     pass "check-docs warns (without failing) on misplaced artifact, pending section and SPEC size"
 else

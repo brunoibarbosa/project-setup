@@ -4,6 +4,13 @@ Todas as mudanças relevantes da skill `project-setup` são registradas aqui. O 
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [versionamento semântico](https://semver.org/lang/pt-BR/).
 
+## [0.3.1] - 2026-12-19
+
+### Corrigido
+
+- O aviso de seção pendente do `check-docs.sh` disparava em títulos com palavras que contêm "pendências", como
+  "Dependências e ciclo de vida"; agora só a palavra isolada conta.
+
 ## [0.3.0] - 2026-12-19
 
 ### Adicionado
